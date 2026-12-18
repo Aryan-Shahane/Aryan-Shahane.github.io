@@ -1,8 +1,8 @@
 (()=>{
-const canvas=document.querySelector('canvas'),pause=document.querySelector('#pause'),dot=document.querySelector('#pointer')
+const canvas=document.querySelector('canvas'),pause=document.querySelector('#pause')
 const gl=canvas.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true})
-let dx=0,dy=0,paused=false
-let draw,stroke=null,cutTime=0
+let paused=false
+let draw,cutTime=0
 const cut=[0,1,0,0] // normal, offset and half-gap in scene coordinates
 if(gl){
  const program=gl.createProgram()
@@ -14,7 +14,7 @@ if(gl){
  shader(gl.VERTEX_SHADER,'attribute vec2 vertex;void main(){gl_Position=vec4(vertex,0.,1.);}')
  shader(gl.FRAGMENT_SHADER,`
  precision highp float;
- uniform vec2 size,mouse;
+ uniform vec2 size;
  uniform vec4 cut;
  uniform vec3 balls[5];
  float field(vec3 p){
@@ -44,7 +44,7 @@ if(gl){
    vec3 n=normalize(vec3(field(p+e.xyy),field(p+e.yxy),field(p+e.yyx))-d);
    float rim=(1.-smoothstep(0.,.016,edge))*smoothstep(0.,.02,cut.w);
    n=normalize(mix(n,vec3(-sign(side)*cut.xy,.3),rim*.76));
-   vec3 light=normalize(vec3(.6+mouse.x*.27,.44+mouse.y*.27,.64));
+   vec3 light=normalize(vec3(.6,.44,.64));
    float shade=smoothstep(-.32,1.,dot(n,light))*.71;
    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
    gl_FragColor=vec4(vec3(max(0.,shade+grain*.084)),1.);
@@ -54,10 +54,10 @@ if(gl){
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
  const v=gl.getAttribLocation(program,'vertex')
  gl.enableVertexAttribArray(v);gl.vertexAttribPointer(v,2,gl.FLOAT,false,0,0)
- const loc=name=>gl.getUniformLocation(program,name),size=loc('size'),mouse=loc('mouse'),balls=loc('balls[0]'),slice=loc('cut')
+ const loc=name=>gl.getUniformLocation(program,name),size=loc('size'),balls=loc('balls[0]'),slice=loc('cut')
  draw=arr=>{
  gl.viewport(0,0,canvas.width,canvas.height)
- gl.uniform2f(size,canvas.width,canvas.height);gl.uniform2f(mouse,dx,dy)
+ gl.uniform2f(size,canvas.width,canvas.height)
  gl.uniform4fv(slice,cut)
  gl.uniform3fv(balls,new Float32Array(arr.flat()))
  gl.drawArrays(gl.TRIANGLES,0,3)
@@ -88,9 +88,9 @@ if(gl){
 }
 // Slow, bounded orbits keep the small lobes attached at rest.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-const cursorStrength=.75, responseMs=330
+const responseMs=330
 const position=[],radii=[.202,.135,.098,.125,.107]
-let frame=0,last=0,clock=0,pointer=null
+let frame=0,last=0,clock=0
 function request(){if(!paused&&!frame)frame=requestAnimationFrame(update)}
 function update(now){
  frame=0
@@ -100,32 +100,19 @@ function update(now){
  last=now
  const k=Math.min(innerHeight,innerWidth*1.09)
  const blend=reduce.matches?1:1-Math.exp(-elapsed/responseMs)
- if(document.querySelector('dialog[open]'))pointer=null
- const [x,y]=(!stroke&&!cutTime&&pointer)||[2,2]
- // Stop the idle orbit before contact so it can't carry a blob into the cursor.
- const gap=Math.min(...position.map(([a,b,r])=>Math.hypot(a-x,b-y)-r))
- const drift=Math.min(1,Math.max(0,(gap-.18)/.12))
  if(cutTime>0){
   cutTime=Math.max(0,cutTime-elapsed)
   const smooth=q=>q*q*(3-2*q)
   cut[3]=(reduce.matches ? .022:.039)*smooth(Math.min(1,(2500-cutTime)/360,cutTime/1250))
  }
- if(!reduce.matches&&!stroke&&!cutTime)clock+=elapsed*.00016*drift*drift*(3-2*drift)
+ if(!reduce.matches&&!cutTime)clock+=elapsed*.00016
  const t=clock,cx=.035*Math.sin(t),cy=.032*Math.cos(t*.83)
  radii.forEach((r,i)=>{
   const angle=i*1.57+.53*t+.24*Math.sin(t*1.2+i)
   const orbit=i ? .244+.048*Math.sin(t*1.35+2*i):0
   const a=cx+orbit*Math.cos(angle),b=cy+orbit*Math.sin(angle)
-  const vx=a-x,vy=b-y,d=Math.hypot(vx,vy)
-  // Only press on nearby surfaces. Ease out at the edge of the interaction.
-  const f=Math.min(1,Math.max(0,(r+.155-d)/(.155+.55*r)))
-  const influence=cursorStrength*f*f*(3-2*f)
-  const push=(i ? .132:.076)*influence
-  const radius=r*(1-.075*influence)
-  const edgeX=.485*innerWidth/k-radius,edgeY=.46*innerHeight/k-radius
-  const tx=a+push*vx/Math.hypot(d,.046)
-  const ty=b+push*vy/Math.hypot(d,.046)
-  const goal=[Math.min(edgeX,Math.max(-edgeX,tx)),Math.min(edgeY,Math.max(-edgeY,ty)),radius]
+  const edgeX=.485*innerWidth/k-r,edgeY=.46*innerHeight/k-r
+  const goal=[Math.min(edgeX,Math.max(-edgeX,a)),Math.min(edgeY,Math.max(-edgeY,b)),r]
   if(!position[i])position[i]=goal
   else goal.forEach((v,j)=>position[i][j]+=(v-position[i][j])*blend)
  })
@@ -133,72 +120,52 @@ function update(now){
  if(!reduce.matches||cutTime)request()
  else last=0
 }
-function aim(x,y){pointer=[x,y];request()}
-function reset(){dot.style.opacity=0;pointer=null;request()}
-reduce.addEventListener('change',reset)
+// Use net movement over a short window so tiny flicks and jitter don't cut.
+const trail=[]
+function clearTrail(){trail.length=0}
+function sweep(e){
+ if(paused||cutTime||e.pointerType!=='mouse'||e.buttons||document.querySelector('dialog[open]'))return clearTrail()
+ const k=Math.min(innerHeight,innerWidth*1.09)
+ const now=e.timeStamp
+ const x=(e.clientX-innerWidth/2)/k,y=(innerHeight/2-e.clientY)/k
+ while(trail.length&&now-trail[0].time>100)trail.shift()
+ trail.push({x,y,time:now})
+ const minTravel=Math.max(60,Math.min(100,k*.095))
+ for(const start of trail){
+  const dt=now-start.time
+  const u=x-start.x,v=y-start.y,len=Math.hypot(u,v)
+  if(dt<=0||len*k<Math.max(minTravel,dt*1.1))continue
+  const nx=-v/len,ny=u/len,offset=nx*x+ny*y
+  // Require part of the actual mouse path to cross a lobe, not its extended line.
+  const hit=position.some(([a,b,r])=>{
+   const dist=Math.abs(a*nx+b*ny-offset)
+   if(dist>=r)return false
+   const half=Math.sqrt(r*r-dist*dist)
+   const along=((a-start.x)*u+(b-start.y)*v)/len
+   return Math.min(len,along+half)-Math.max(0,along-half)>.055
+  })
+  if(!hit)continue
+  cut[0]=nx;cut[1]=ny;cut[2]=offset;cut[3]=0
+  cutTime=2500;clearTrail();request();return
+ }
+}
 function resize(){
  const k=Math.min(devicePixelRatio,1450/Math.max(innerWidth,innerHeight))
  canvas.width=innerWidth*k;canvas.height=innerHeight*k
- last=0;reset()
-}
-function point(e){
- if(paused||!e.isPrimary)return
- if(document.querySelector('dialog[open]'))return reset()
- const k=Math.min(innerHeight,innerWidth*1.09)
- aim((e.clientX-innerWidth/2)/k,(innerHeight/2-e.clientY)/k)
- if(e.pointerType==='mouse'){
-  dot.style.opacity=1;dot.style.transform='translate('+(e.clientX+12)+'px,'+(e.clientY+12)+'px)'
- }
+ last=0;clearTrail();if(paused)draw(position);else request()
 }
 pause.onclick=()=>{
  paused=!paused;last=0
  pause.textContent=paused?'▷':'Ⅱ'
- pause.title=paused?'Resume interaction':'Pause interaction'
+ pause.title=paused?'Resume motion':'Pause motion'
  pause.setAttribute('aria-label',pause.title)
- reset()
+ clearTrail();request()
 }
+reduce.addEventListener('change',request)
 addEventListener('resize',resize)
-const stage=document.querySelector('main')
-const guide=document.createElement('div')
-guide.style.cssText='position:fixed;height:1px;background:#dcffac;transform-origin:left center;pointer-events:none;display:none;box-shadow:0 0 6px #dcffac77'
-document.body.append(guide)
-function cancelStroke(){
- if(stroke&&stage.hasPointerCapture(stroke.id))stage.releasePointerCapture(stroke.id)
- stroke=null;guide.style.display='none'
-}
-stage.addEventListener('pointerdown',e=>{
- if(paused||!e.isPrimary||e.button!==0)return
- stroke={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false}
-})
-addEventListener('pointermove',e=>{
- point(e)
- if(!stroke||stroke.id!==e.pointerId)return
- const x=e.clientX-stroke.x,y=e.clientY-stroke.y,length=Math.hypot(x,y)
- if(length<10&&!stroke.drag)return
- if(!stroke.drag){stage.setPointerCapture(e.pointerId);stroke.drag=true}
- Object.assign(guide.style,{display:'block',left:stroke.x+'px',top:stroke.y+'px',width:length+'px',transform:'rotate('+Math.atan2(y,x)+'rad)'})
-})
-addEventListener('pointerup',e=>{
- if(stroke&&stroke.id===e.pointerId){
-  const k=Math.min(innerHeight,innerWidth*1.09)
-  const x=(stroke.x-innerWidth/2)/k,y=(innerHeight/2-stroke.y)/k
-  const u=(e.clientX-stroke.x)/k,v=(stroke.y-e.clientY)/k,len=Math.hypot(u,v)
-  // Test the finite stroke, so a drag through empty space does nothing.
-  if(len>.08&&position.some(([a,b,r])=>{
-   const along=Math.min(1,Math.max(0,((a-x)*u+(b-y)*v)/(len*len)))
-   return Math.hypot(a-x-u*along,b-y-v*along)<r
-  })){
-   cut[0]=-v/len;cut[1]=u/len;cut[2]=cut[0]*x+cut[1]*y
-   cutTime=2500;cut[3]=0;request()
-  }
-  cancelStroke()
- }
- if(e.pointerType!=='mouse')reset()
-})
-for(const event of ['pointercancel','blur','resize'])addEventListener(event,()=>{cancelStroke();reset()})
-document.addEventListener('mouseleave',reset)
-document.querySelector('main').style.touchAction='none'
-document.querySelector('main').style.userSelect='none'
+addEventListener('pointermove',sweep,{passive:true})
+for(const event of ['pointerdown','pointerup','pointercancel','blur'])addEventListener(event,clearTrail)
+document.addEventListener('mouseleave',clearTrail)
 document.querySelector('main p').style.textShadow='0 1px 5px #000b, 0 0 18px #0008'
 resize()
 })()
