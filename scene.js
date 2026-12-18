@@ -1,158 +1,107 @@
 (()=>{
 const canvas=document.querySelector('canvas'),pause=document.querySelector('#pause')
-const gl=canvas.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true})
-let paused=false
-let draw,cutTime=0
-const cut=[0,1,0,0] // normal, offset and half-gap in scene coordinates
-if(gl){
- const program=gl.createProgram()
- function shader(type,code){
-  const s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s)
-  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
-  gl.attachShader(program,s)
- }
- shader(gl.VERTEX_SHADER,'attribute vec2 vertex;void main(){gl_Position=vec4(vertex,0.,1.);}')
- shader(gl.FRAGMENT_SHADER,`
- precision highp float;
- uniform vec2 size;
- uniform vec4 cut;
- uniform vec3 balls[5];
- float field(vec3 p){
-   float d=2.;
-   for(int i=0;i<5;i++){
-    vec3 ball=balls[i];
-    float b=length(p-vec3(ball.xy,0.))-ball.z;
-    float h=max(.0,.085-abs(b-d))/.085;
-    d=min(d,b)-h*h*.02125;
-   }
-   return d;
- }
- void main(){
-   vec2 uv=(gl_FragCoord.xy-.5*size)/min(size.y,size.x*1.09);
-   float side=dot(uv,cut.xy)-cut.z;
-   float edge=abs(side)-cut.w;
-   if(edge<0.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
-   uv-=cut.xy*sign(side)*cut.w;
-   vec3 p=vec3(uv,.42);
-   float d=.5;
-   for(int i=0;i<34;i++){
-    d=field(p); if(d<.00025||p.z<-.025)break;
-    p.z-=d;
-   }
-   if(d>.0004){gl_FragColor=vec4(0.,0.,0.,1.);return;}
-   vec2 e=vec2(.0004,0.);
-   vec3 n=normalize(vec3(field(p+e.xyy),field(p+e.yxy),field(p+e.yyx))-d);
-   float rim=(1.-smoothstep(0.,.016,edge))*smoothstep(0.,.02,cut.w);
-   n=normalize(mix(n,vec3(-sign(side)*cut.xy,.3),rim*.76));
-   vec3 light=normalize(vec3(.6,.44,.64));
-   float shade=smoothstep(-.32,1.,dot(n,light))*.71;
-   float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
-   gl_FragColor=vec4(vec3(max(0.,shade+grain*.084)),1.);
- }`)
- gl.linkProgram(program);gl.useProgram(program)
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
- gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
- const v=gl.getAttribLocation(program,'vertex')
- gl.enableVertexAttribArray(v);gl.vertexAttribPointer(v,2,gl.FLOAT,false,0,0)
- const loc=name=>gl.getUniformLocation(program,name),size=loc('size'),balls=loc('balls[0]'),slice=loc('cut')
- draw=arr=>{
- gl.viewport(0,0,canvas.width,canvas.height)
- gl.uniform2f(size,canvas.width,canvas.height)
- gl.uniform4fv(slice,cut)
- gl.uniform3fv(balls,new Float32Array(arr.flat()))
- gl.drawArrays(gl.TRIANGLES,0,3)
- }
-}else{
- const c=canvas.getContext('2d')
- draw=arr=>{
- const w=canvas.width,h=canvas.height,k=Math.min(h,w*1.09)
- c.clearRect(0,0,w,h)
- for(const side of cut[3]>0?[-1,1]:[0]){
- c.save()
- if(side){
-  const [nx,ny,offset,gap]=cut
-  c.translate(w/2+k*nx*(offset+gap*side),h/2-k*ny*(offset+gap*side))
-  const angle=Math.atan2(-ny,nx)
-  c.rotate(angle);c.beginPath();c.rect(0,-2*(w+h),side*2*(w+h),4*(w+h));c.clip()
-  c.rotate(-angle);c.translate(-w/2-k*nx*offset,-h/2+k*ny*offset)
- }
- for(let [a,b,r] of arr){
- const x=w/2+k*a,y=h/2-k*b,R=r*k
- const g=c.createRadialGradient(x+.48*R,y-.4*R,0,x+.42*R,y-.35*R,R*1.55)
- g.addColorStop(0,'#bebebe');g.addColorStop(.64,'#777');g.addColorStop(1,'black')
- c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,7);c.fill()
- }
- c.restore()
- }
- }
-}
-// Slow, bounded orbits keep the small lobes attached at rest.
+const ctx=canvas.getContext('2d',{alpha:false})
+const surface=document.createElement('canvas')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-const responseMs=330
-const position=[],radii=[.202,.135,.098,.125,.107]
-let frame=0,last=0,clock=0
-function request(){if(!paused&&!frame)frame=requestAnimationFrame(update)}
+let radius=1,cut=null,frame=0,last=0,paused=false
+const trail=[]
+const clearTrail=()=>{trail.length=0}
+const clamp=x=>Math.max(0,Math.min(1,x))
+const smooth=x=>clamp(x)**2*(3-2*clamp(x))
+
+// Cache the sphere's lighting and grain once. Idle frames require no rendering.
+function shadeSphere(){
+ const n=surface.width=surface.height=Math.ceil(2*radius)+4
+ const c=surface.getContext('2d'),image=c.createImageData(n,n)
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const x=(i+.5-n/2)/radius,y=(j+.5-n/2)/radius
+  const d=x*x+y*y
+  if(d>1.01)continue
+  const z=Math.sqrt(Math.max(0,1-d))
+  const light=x*.55-y*.45+z*.7
+  const noise=((52.982*((i*.06711056+j*.00583715)%1))%1)-.5
+  const value=12+163*smooth((light+.32)/1.32)+noise*19
+  const k=4*(j*n+i)
+  image.data[k]=image.data[k+1]=image.data[k+2]=value
+  image.data[k+3]=255*clamp((1-Math.sqrt(d))*radius+.5)
+ }
+ c.putImageData(image,0,0)
+}
+function sphere(){ctx.drawImage(surface,-surface.width/2,-surface.height/2)}
+function orbit(t,range,side){
+ // A damped radial impulse and a slower sideways arc. Both settle at zero.
+ const s=t*5.8
+ const radial=range*s*Math.exp(1-s)*(1-smooth((t-.62)/.38))
+ const tangent=side*range*.72*Math.sin(Math.PI*t)**2
+ return [radial,tangent]
+}
+function paint(){
+ const w=canvas.width,h=canvas.height
+ ctx.fillStyle='black';ctx.fillRect(0,0,w,h)
+ ctx.save();ctx.translate(w/2,h/2)
+ if(!cut){sphere();ctx.restore();return}
+ const [out,along]=orbit(cut.elapsed/cut.duration,cut.range,cut.side)
+ const r=radius,edge=cut.offset*r
+ ctx.rotate(cut.angle)
+ for(const small of [false,true]){
+  ctx.save()
+  if(small)ctx.translate(out*r,along*r)
+  // The same chord clips both pieces, so the original grain lines up again.
+  ctx.beginPath();ctx.rect(edge,-2*r,small?3*r:-3*r,4*r);ctx.clip()
+  ctx.rotate(-cut.angle);sphere();ctx.rotate(cut.angle)
+  const half=Math.sqrt(r*r-edge*edge)
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip()
+  const width=Math.min(half*.12,r*.045)
+  const bevel=ctx.createLinearGradient(edge,0,edge+(small?width:-width),0)
+  bevel.addColorStop(0,small?'#ffffff80':'#000000a8')
+  bevel.addColorStop(1,small?'#ffffff00':'#00000000')
+  ctx.globalAlpha=smooth(Math.hypot(out,along)*18)
+  ctx.fillStyle=bevel;ctx.fillRect(edge,-half,small?width:-width,2*half)
+  ctx.restore()
+ }
+ ctx.restore()
+}
+function request(){if(cut&&!paused&&!frame)frame=requestAnimationFrame(update)}
 function update(now){
  frame=0
- if(paused)return
- if(last&&now-last<30&&!reduce.matches)return request()
- const elapsed=last?Math.min(100,now-last):33
- last=now
- const k=Math.min(innerHeight,innerWidth*1.09)
- const blend=reduce.matches?1:1-Math.exp(-elapsed/responseMs)
- if(cutTime>0){
-  cutTime=Math.max(0,cutTime-elapsed)
-  const smooth=q=>q*q*(3-2*q)
-  cut[3]=(reduce.matches ? .022:.039)*smooth(Math.min(1,(2500-cutTime)/360,cutTime/1250))
- }
- if(!reduce.matches&&!cutTime)clock+=elapsed*.00016
- const t=clock,cx=.035*Math.sin(t),cy=.032*Math.cos(t*.83)
- radii.forEach((r,i)=>{
-  const angle=i*1.57+.53*t+.24*Math.sin(t*1.2+i)
-  const orbit=i ? .244+.048*Math.sin(t*1.35+2*i):0
-  const a=cx+orbit*Math.cos(angle),b=cy+orbit*Math.sin(angle)
-  const edgeX=.485*innerWidth/k-r,edgeY=.46*innerHeight/k-r
-  const goal=[Math.min(edgeX,Math.max(-edgeX,a)),Math.min(edgeY,Math.max(-edgeY,b)),r]
-  if(!position[i])position[i]=goal
-  else goal.forEach((v,j)=>position[i][j]+=(v-position[i][j])*blend)
- })
- draw(position)
- if(!reduce.matches||cutTime)request()
- else last=0
+ if(!cut||paused)return
+ cut.elapsed+=last?Math.min(100,now-last):0;last=now
+ if(cut.elapsed>=cut.duration)cut=null
+ paint();request()
 }
-// Use net movement over a short window so tiny flicks and jitter don't cut.
-const trail=[]
-function clearTrail(){trail.length=0}
 function sweep(e){
- if(paused||cutTime||e.pointerType!=='mouse'||e.buttons||document.querySelector('dialog[open]'))return clearTrail()
- const k=Math.min(innerHeight,innerWidth*1.09)
- const now=e.timeStamp
- const x=(e.clientX-innerWidth/2)/k,y=(innerHeight/2-e.clientY)/k
- while(trail.length&&now-trail[0].time>100)trail.shift()
+ if(paused||cut||e.pointerType!=='mouse'||e.buttons||document.querySelector('dialog[open]'))return clearTrail()
+ const R=radius*innerWidth/canvas.width
+ const now=e.timeStamp,x=(e.clientX-innerWidth/2)/R,y=(e.clientY-innerHeight/2)/R
+ while(trail.length&&now-trail[0].time>95)trail.shift()
  trail.push({x,y,time:now})
- const minTravel=Math.max(60,Math.min(100,k*.095))
  for(const start of trail){
   const dt=now-start.time
   const u=x-start.x,v=y-start.y,len=Math.hypot(u,v)
-  if(dt<=0||len*k<Math.max(minTravel,dt*1.1))continue
-  const nx=-v/len,ny=u/len,offset=nx*x+ny*y
-  // Require part of the actual mouse path to cross a lobe, not its extended line.
-  const hit=position.some(([a,b,r])=>{
-   const dist=Math.abs(a*nx+b*ny-offset)
-   if(dist>=r)return false
-   const half=Math.sqrt(r*r-dist*dist)
-   const along=((a-start.x)*u+(b-start.y)*v)/len
-   return Math.min(len,along+half)-Math.max(0,along-half)>.055
-  })
-  if(!hit)continue
-  cut[0]=nx;cut[1]=ny;cut[2]=offset;cut[3]=0
-  cutTime=2500;clearTrail();request();return
+  if(dt<=0||len*R<Math.max(Math.min(85,.31*R),dt*.95))continue
+  let nx=-v/len,ny=u/len,offset=nx*x+ny*y
+  const side=offset<0?-1:1
+  nx*=side;ny*=side;offset*=side
+  if(offset>=.985)continue
+  const half=Math.sqrt(1-offset*offset)
+  const along=-(start.x*u+start.y*v)/len
+  if(Math.min(len,along+half)-Math.max(0,along-half)<.16)continue
+  const speed=len*R/dt
+  const power=1-Math.exp(-Math.max(0,speed-.95)/1.85)
+  // Allow longer flights toward the wide edges, keeping the cap in view.
+  const mx=Math.max(0,canvas.width/2/radius-1.05)
+  const my=Math.max(0,canvas.height/2/radius-1.05)
+  const room=Math.min(mx/Math.hypot(nx,.72*ny),my/Math.hypot(ny,.72*nx))
+  const range=Math.min(1.35,room)*(.18+.82*power)*(reduce.matches ? .22 : 1)
+  cut={angle:Math.atan2(ny,nx),offset,side:-side,range,elapsed:0,duration:reduce.matches?1000:3600+power*1700}
+  last=0;clearTrail();request();return
  }
 }
 function resize(){
- const k=Math.min(devicePixelRatio,1450/Math.max(innerWidth,innerHeight))
- canvas.width=innerWidth*k;canvas.height=innerHeight*k
- last=0;clearTrail();if(paused)draw(position);else request()
+ const scale=Math.min(devicePixelRatio,2300/Math.max(innerWidth,innerHeight))
+ canvas.width=Math.round(innerWidth*scale);canvas.height=Math.round(innerHeight*scale)
+ radius=Math.min(canvas.width*.34,canvas.height*.285)
+ clearTrail();shadeSphere();paint()
 }
 pause.onclick=()=>{
  paused=!paused;last=0
@@ -161,7 +110,6 @@ pause.onclick=()=>{
  pause.setAttribute('aria-label',pause.title)
  clearTrail();request()
 }
-reduce.addEventListener('change',request)
 addEventListener('resize',resize)
 addEventListener('pointermove',sweep,{passive:true})
 for(const event of ['pointerdown','pointerup','pointercancel','blur'])addEventListener(event,clearTrail)
