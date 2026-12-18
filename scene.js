@@ -1,7 +1,7 @@
 (()=>{
 const canvas=document.querySelector('canvas'),pause=document.querySelector('#pause'),dot=document.querySelector('#pointer')
 const gl=canvas.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true})
-let time=0,previous=0,px=0,py=0,dx=0,dy=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+let dx=0,dy=0,paused=false
 let draw
 if(gl){
  const program=gl.createProgram()
@@ -14,7 +14,6 @@ if(gl){
  shader(gl.FRAGMENT_SHADER,`
  precision highp float;
  uniform vec2 size,mouse;
- uniform float t;
  uniform vec3 balls[5];
  float field(vec3 p){
    float d=2.;
@@ -38,7 +37,7 @@ if(gl){
    vec2 e=vec2(.0004,0.);
    vec3 n=normalize(vec3(field(p+e.xyy),field(p+e.yxy),field(p+e.yyx))-d);
    vec3 light=normalize(vec3(.6+mouse.x*.27,.44+mouse.y*.27,.64));
-   float shade=smoothstep(-.32,1.,dot(n,light))*.74;
+   float shade=smoothstep(-.32,1.,dot(n,light))*.71;
    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
    gl_FragColor=vec4(vec3(max(0.,shade+grain*.084)),1.);
  }`)
@@ -67,37 +66,78 @@ if(gl){
  }
  }
 }
-function paint(){
- const t=time*.31,s=Math.sin,c=Math.cos,spread=innerWidth<innerHeight?.83:1
- const arr=[
- [-.05+.125*s(t),.09+.08*c(t),.229+.023*c(t)],
- [.36*spread*c(.88*t),-.15+.22*s(t*.88),.107],
- [-.21*spread+.14*s(t*1.1),-.286+.09*s(t),.126],
- [-.31*spread*c(t),.17+.12*s(1.3*t),.094],
- [.15+.11*c(t),.26*s(t+.3),.069]]
- const intro=paused?1:1-Math.pow(1-Math.min(1,time/1.65),4)
- draw(arr.map(([x,y,r],i)=>[(x+dx*(.035+i*.008))*(.42+.58*intro),(y+dy*.052)*(.42+.58*intro),r*(.23+.77*intro)]))
-}
-function resize(){
- let k=Math.min(devicePixelRatio,1550/Math.max(innerWidth,innerHeight))
- canvas.width=innerWidth*k;canvas.height=innerHeight*k;paint()
-}
-function tick(now){
+// Slow, bounded orbits keep the small lobes attached at rest.
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const position=[],radii=[.202,.135,.098,.125,.107]
+let frame=0,last=0,clock=0,pointer=null
+function request(){if(!paused&&!frame)frame=requestAnimationFrame(update)}
+function update(now){
+ frame=0
  if(paused)return
- if(now-previous>=30){time+=Math.min(.06,(now-previous)/1000);previous=now;dx+=(px-dx)*.07;dy+=(py-dy)*.07;paint()}
- requestAnimationFrame(tick)
+ if(last&&now-last<30&&!reduce.matches)return request()
+ const elapsed=last?Math.min(100,now-last):33
+ last=now
+ if(!reduce.matches)clock+=elapsed*.00016
+ const t=clock,k=Math.min(innerHeight,innerWidth*1.09)
+ const blend=reduce.matches?1:1-Math.exp(-elapsed/235)
+ const cx=.035*Math.sin(t),cy=.032*Math.cos(t*.83)
+ if(document.querySelector('dialog[open]'))pointer=null
+ const [x,y]=pointer||[2,2]
+ dx+=((pointer?x:0)-dx)*blend
+ dy+=((pointer?y:0)-dy)*blend
+ radii.forEach((r,i)=>{
+  const angle=i*1.57+.53*t+.24*Math.sin(t*1.2+i)
+  const orbit=i ? .244+.048*Math.sin(t*1.35+2*i):0
+  const a=cx+orbit*Math.cos(angle),b=cy+orbit*Math.sin(angle)
+  const vx=a-x,vy=b-y,d=Math.hypot(vx,vy)
+  const f=Math.max(0,1-d/(r+.305))
+  const influence=f*f*(3-2*f)
+  const push=(i ? .132:.076)*influence
+  const radius=r*(1-.075*influence)
+  const edgeX=.485*innerWidth/k-radius,edgeY=.46*innerHeight/k-radius
+  const tx=a+push*vx/Math.hypot(d,.046)
+  const ty=b+push*vy/Math.hypot(d,.046)
+  const goal=[Math.min(edgeX,Math.max(-edgeX,tx)),Math.min(edgeY,Math.max(-edgeY,ty)),radius]
+  if(!position[i])position[i]=goal
+  else goal.forEach((v,j)=>position[i][j]+=(v-position[i][j])*blend)
+ })
+ draw(position)
+ if(!reduce.matches)request()
+ else last=0
 }
-function state(){
- pause.textContent=paused?'▷':'Ⅱ';pause.title=paused?'Play motion':'Pause motion';pause.setAttribute('aria-label',pause.title)
- if(!paused)requestAnimationFrame(tick)
+function aim(x,y){pointer=[x,y];request()}
+function reset(){dot.style.opacity=0;pointer=null;request()}
+reduce.addEventListener('change',reset)
+function resize(){
+ const k=Math.min(devicePixelRatio,1450/Math.max(innerWidth,innerHeight))
+ canvas.width=innerWidth*k;canvas.height=innerHeight*k
+ last=0;reset()
 }
-pause.onclick=()=>{paused=!paused;state()}
+function point(e){
+ if(paused||!e.isPrimary)return
+ if(document.querySelector('dialog[open]'))return reset()
+ const k=Math.min(innerHeight,innerWidth*1.09)
+ aim((e.clientX-innerWidth/2)/k,(innerHeight/2-e.clientY)/k)
+ if(e.pointerType==='mouse'){
+  dot.style.opacity=1;dot.style.transform='translate('+(e.clientX+12)+'px,'+(e.clientY+12)+'px)'
+ }
+}
+pause.onclick=()=>{
+ paused=!paused;last=0
+ pause.textContent=paused?'▷':'Ⅱ'
+ pause.title=paused?'Resume interaction':'Pause interaction'
+ pause.setAttribute('aria-label',pause.title)
+ reset()
+}
 addEventListener('resize',resize)
-addEventListener('pointermove',e=>{
- if(e.pointerType!='mouse'||paused)return
- px=e.clientX/innerWidth*2-1;py=1-e.clientY/innerHeight*2
- dot.style.opacity=1;dot.style.transform='translate('+(e.clientX+12)+'px,'+(e.clientY+12)+'px)'
-})
-document.addEventListener('mouseleave',()=>dot.style.opacity=0)
-resize();state()
+addEventListener('pointermove',point)
+addEventListener('pointerdown',point)
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')reset()})
+addEventListener('pointercancel',reset)
+addEventListener('blur',reset)
+document.addEventListener('mouseleave',reset)
+document.querySelector('main').style.touchAction='none'
+document.querySelector('main').style.userSelect='none'
+document.querySelector('main p').style.textShadow='0 1px 5px #000b, 0 0 18px #0008'
+resize()
 })()
