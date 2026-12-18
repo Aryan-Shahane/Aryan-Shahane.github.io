@@ -1,0 +1,78 @@
+const $=s=>document.querySelector(s),many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+function chip(){
+return '<defs><linearGradient id="g"><stop stop-color="#607aff"/><stop offset="1" stop-color="#0030e8"/></linearGradient><pattern id="dots" width="10" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".8" fill="white"/></pattern></defs><ellipse cx="211" cy="212" rx="95" ry="18" fill="#2236a9" opacity=".27" style="filter:blur(11px)"/>'+many(4,i=>`<g transform="translate(211 ${165-i*32})"><path d="M-115 0v10L0 65l115-55V0L0 55Z" fill="${i===2?'#112cc2':'#8da8e4'}" stroke="white"/><path d="M-115 0 0-55 115 0 0 55Z" fill="${i===2?'url(#g)':'#c4d6ff'}" fill-opacity="${i===2?1:.57}" stroke="white" stroke-width="2"/><path d="M-100 0 0-47 100 0 0 47Z" fill="url(#dots)" opacity=".85"/></g>`)+ '<path d="M96 101 54 122v46l47 22M326 101l42 21v43l-48 25" fill="none" stroke="#153cff" stroke-dasharray="3 3"/><circle cx="54" cy="122" r="4" fill="#153cff"/><circle cx="368" cy="165" r="4" fill="#153cff"/>'
+}
+function waves(){return many(40,i=>'<path stroke="#1645f8" opacity=".78" stroke-width=".95" fill="none" d="M'+many(161,k=>{let x=k/160;return (k?' L':'')+x*400+' '+(124+Math.sin(x*14+i*.051)*Math.sin(x*3.14)*72+(i-20)*1.25*Math.cos(x*10)).toFixed(1)})+'"/>')}
+function blocks(){return [[212,55],[148,91],[276,91],[212,127],[340,127],[276,163]].map(([x,y])=>`<g transform="translate(${x} ${y})" stroke="#101218" stroke-linejoin="round"><path fill="#fdfbf7" d="M0-30 55 0 0 30-55 0Z"/><path fill="#080808" d="M-55 0 0 30V78L-55 48Z"/><path fill="#353535" d="M55 0 0 30V78L55 48Z"/></g>`).join('')}
+const names=['projects','experience','about'],url=n=>''+n+'.json'
+let data={},result=[],seq=0,select
+const ready=Promise.all(names.map(async n=>data[n]=await (await fetch(url(n))).json()))
+const linkedin='https://www.linkedin.com/in/aryan-shahane-260774278'
+function home(){document.querySelectorAll('dialog').forEach(d=>d.close())}
+function contact(){return `<a href="mailto:${data.about.email}">Email ↗</a><a href="${data.about.github}">GitHub ↗</a><a href="${linkedin}">LinkedIn ↗</a>`}
+function chart(){return many(23,i=>`<path stroke="white" opacity=".8" fill="none" stroke-width="1.8" d="M0 ${160+4*i} Q90 ${30+i*9} 154 ${135+2*i} T268 ${90+i*3} T400 ${15+i*4}"/>`)}
+function layout(grid){
+$('.projects').className='projects '+(grid?'grid':'list')
+document.querySelectorAll('.switch button').forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===grid))
+}
+async function openPage(name){
+ try{await ready}catch{return alert('Could not load portfolio data. Please refresh the page.')}
+ const a=data.about,projects=data.projects
+ const panel=document.createElement('dialog')
+ const detail=typeof name==='number'
+ const label=detail?projects[name].name:name
+ panel.setAttribute('aria-label',label)
+ panel.innerHTML=`<div class="head"><strong>${label}</strong>${name==='Work'?'<div class="switch"><button onclick="layout(false)" aria-pressed="false">List</button> / <button onclick="layout(true)" aria-pressed="true">Grid</button></div>':''}<button class="close" aria-label="Close">×</button></div><div class="content"></div>`
+ const container=panel.querySelector('.content')
+ if(detail){
+ const p=projects[name]
+ container.innerHTML=`<h2>${p.focus}</h2><p class="copy">${p.detail}</p>${p.stack.join(' &nbsp; / &nbsp; ')}<div class="links"><button onclick="this.closest('dialog').close()">← All work</button><button onclick="this.closest('dialog').close();openPage(${(name+1)%projects.length})">Next project →</button></div>`
+ }else if(name==='Work'){
+ container.innerHTML='<div class="projects grid">'+projects.map((p,i)=>`<button class="project" onclick="openPage(${i})"><span class="art"><svg viewBox="0 0 400 260" aria-hidden="true">${[chip,waves,blocks,chart][i]()}</svg></span><b>${p.name}</b><small>${p.focus}</small></button>`).join('')+'</div>'
+ }else if(name==='About'){
+ container.innerHTML=`<h2>Aryan Shahane</h2><p class="copy">I grew up in Cupertino and moved to West Lafayette to study Data Science at Purdue.</p><p class="copy">One summer, I found an investment missing from a report by checking it against the original records. Now I work with scientists at Johnson &amp; Johnson on a similar question. When an AI agent hands you a table, how do you know it got the numbers right?</p><p class="copy">I build tools that let people follow the steps and check for themselves.</p><div class="links"><button onclick="this.closest('dialog').close();openPage('Work')">See my work →</button><button onclick="openPage('Résumé')">Résumé</button>${contact()}</div>`
+ }else if(name==='Contact'){
+ container.innerHTML=`<a class="email" href="mailto:${a.email}">${a.email} ↗</a><div class="links">${contact()}<button onclick="copyAddress(this)">Copy email</button></div>`
+ }else if(name==='Résumé'){
+ container.innerHTML=`<div class="cv"><h2>Aryan Shahane</h2><p>${a.email} · github.com/Aryan-Shahane</p><h3>Purdue University</h3><p>${a.education} · Expected ${a.graduation}<br>${a.award}</p>${data.experience.map(e=>`<h3>${e.organization}</h3><small>${e.role} · ${e.dates}</small><p>${e.work}</p>`).join('')}<h3>LangLegacy</h3><p>${projects[1].detail}</p><div class="links"><button onclick="window.print()">Print / Save PDF ↗</button>${contact()}</div></div>`
+ }else{
+ panel.className='dark';container.append($('#api').content.cloneNode(true))
+ select=container.querySelector('select')
+ names.forEach(n=>select.add(new Option('/'+url(n),n)))
+ select.onchange=execute
+ }
+ document.body.append(panel);panel.showModal()
+ if(name==='Developer')execute()
+ if(detail)panel.style.width='min(650px,84vw)'
+ panel.querySelector('.close').onclick=()=>panel.close()
+ panel.onclose=()=>panel.remove()
+ panel.onclick=e=>{if(e.target===panel)panel.close()}
+ let head=panel.querySelector('.head')
+ head.onpointerdown=e=>{
+ if(e.target.closest('button'))return
+ let rect=panel.getBoundingClientRect(),ox=e.clientX-rect.left,oy=e.clientY-rect.top
+ head.setPointerCapture(e.pointerId)
+ head.onpointermove=ev=>{
+ panel.style.margin=0
+ panel.style.left=Math.max(0,Math.min(innerWidth-panel.offsetWidth,ev.clientX-ox))+'px'
+ panel.style.top=Math.max(0,Math.min(innerHeight-panel.offsetHeight,ev.clientY-oy))+'px'
+ }
+ head.onlostpointercapture=()=>head.onpointermove=null
+ }
+}
+async function copyAddress(b){
+ try{await navigator.clipboard.writeText(data.about.email);b.textContent='Copied ✓'}catch{b.textContent=data.about.email}
+}
+async function execute(){
+let id=++seq,start=performance.now();$('output').textContent='Running…'
+try{let r=await fetch(url(select.value),{cache:'no-store'}),j=await r.json()
+if(id!==seq||!select.isConnected)return
+result=[j,Object.fromEntries(r.headers)]
+$('output').textContent=r.status+' '+(r.ok?'OK':'')+' · '+Math.round(performance.now()-start)+' ms'
+render(0)
+}catch{if(id===seq&&select.isConnected){$('output').textContent='Request failed';result=[{},{}];render(0)}}
+}
+function render(i){
+document.querySelectorAll('.tabs button').forEach((b,k)=>b.classList.toggle('active',i===k))
+$('pre').innerHTML=JSON.stringify(result[i],null,2).replaceAll('&','&amp;').replaceAll('<','&lt;').replace(/"[^"\n]+"(?=:)/g,'<b>$&</b>');$('pre').scrollTop=0
+}

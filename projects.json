@@ -1,0 +1,43 @@
+[
+  {
+    "name": "Johnson & Johnson",
+    "focus": "AI agent workflows",
+    "stack": [
+      "Python",
+      "LangGraph",
+      "MCP",
+      "R"
+    ],
+    "detail": "Scientists need to check how an agent arrived at a report. Through Purdue’s Data Mine, I build agents that choose R functions to turn datasets into tables and figures. I added human review and tests against mock datasets so we can catch a wrong tool choice before it reaches a scientist."
+  },
+  {
+    "name": "LangLegacy",
+    "focus": "Speech transcription",
+    "stack": [
+      "Faster-Whisper",
+      "CUDA",
+      "FastAPI"
+    ],
+    "detail": "Waiting half a minute for a transcript interrupted the flow of using LangLegacy. I moved speech recognition to Faster-Whisper on a GPU, cutting transcription time for our test recording from 30 seconds to 10."
+  },
+  {
+    "name": "Purdue Stack",
+    "focus": "Platform integrations",
+    "stack": [
+      "REST",
+      "Webhooks",
+      "React"
+    ],
+    "detail": "I lead four developers building integrations for Tenon’s marketing platform. I helped connect our API to the interface and added logging, retries and health checks so we could trace what happened when a message failed."
+  },
+  {
+    "name": "Purdue Research Foundation",
+    "focus": "Investment data pipelines",
+    "detail": "Built Python and SQL pipelines for quarterly investment records. Reconciled reports against source documents and uncovered a missing investment.",
+    "stack": [
+      "Python",
+      "SQL",
+      "Azure"
+    ]
+  }
+]

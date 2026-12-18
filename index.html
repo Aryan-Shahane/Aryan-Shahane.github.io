@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aryan Shahane — Software Engineering & Data Science</title>
+<meta name="description" content="Aryan Shahane, a Purdue Data Science student from Cupertino building AI agents, developer tools and data infrastructure.">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas aria-hidden="true"></canvas>
+<header><h1><button onclick="home()">aryan shahane</button></h1><span>Software engineering &amp; data science</span><button class="contact" onclick="openPage('Contact')">⟶ &nbsp;Contact</button></header>
+<main><p>Explore <button onclick="openPage('Work')">my work<i></i></button> or get to know <button onclick="openPage('About')">me<i></i></button>.</p></main>
+<footer><button id="pause" aria-label="Pause motion" title="Pause motion">Ⅱ</button><button onclick="openPage('Résumé')">Résumé</button><a href="https://github.com/Aryan-Shahane">GitHub ↗</a><button onclick="openPage('Developer')">Developer</button></footer>
+<div id="pointer"></div>
+<template id="api"><div class="bar"><strong>GET</strong><select aria-label="Choose an endpoint"></select><button onclick="execute()">Run ▶</button></div><div class="tabs"><button onclick="render(0)">Response</button><button onclick="render(1)">Headers</button><output></output></div><pre></pre></template>
+<script src="scene.js"></script><script src="app.js"></script></body></html>
