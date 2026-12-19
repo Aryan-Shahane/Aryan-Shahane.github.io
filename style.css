@@ -29,3 +29,12 @@ h2,.copy{font:normal clamp(25px,2.3vw,34px)/1.1 'Times New Roman',serif;letter-s
 .researchcollab-art img{display:block;width:auto;height:52%;max-height:84px;object-fit:contain}
 .researchcollab-wordmark{font:600 clamp(13px,1.9vw,25px)/1.1 Arial,sans-serif;letter-spacing:-.06em}
 .list .researchcollab-art{display:none}
+
+/* Preserve the entire supplied brand artwork, including the proposal's title. */
+.project .brand-art{display:grid;place-items:center}
+.brand-art img{display:block;width:100%;height:100%;object-fit:contain}
+.project .jnj-art{background:#e0e0e0}
+.project .prf-art{background:#000}
+.prf-art img{width:91%;height:91%}
+.project .tenon-art{background:#0e2e1c}
+.list .brand-art{display:none}

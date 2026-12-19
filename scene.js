@@ -33,6 +33,9 @@ const BLADE=.95        // CSS px/ms a stroke must beat to cut (a finger gets a d
 
 let base=1,scale=1,frame=0,last=0,paused=false,calm=0,homeX=0,homeY=0
 let bodies=[],absorptions=[]
+let modalBlocked=false
+const modalOpen=()=>!!document.querySelector('dialog[open]')
+const inputBlocked=e=>paused||modalOpen()||!!e?.target?.closest?.('dialog,header,footer,button,a,input,textarea,select,#analytics-choice')
 const absorbing=b=>absorptions.some(m=>m.small===b)
 const mergeTarget=b=>absorptions.some(m=>m.big===b)
 const trail=[],clearTrail=()=>{trail.length=0}
@@ -291,7 +294,7 @@ function split(parent,chord,u,speed){
 }
 // A fast enough stroke parts whichever ball it crosses, largest first.
 function sweep(now,x,y){
- if(paused||document.querySelector('dialog[open]'))return clearTrail()
+ if(paused||modalOpen())return clearTrail()
  while(trail.length&&now-trail[0].t>135)trail.shift()
  trail.push({x,y,t:now})
  if(bodies.length>=MAX)return
@@ -324,10 +327,10 @@ function restless(){
  }
  return false
 }
-function request(){if(!paused&&!frame)frame=requestAnimationFrame(update)}
+function request(){if(!paused&&!modalOpen()&&!frame)frame=requestAnimationFrame(update)}
 function update(now){
  frame=0
- if(paused)return
+ if(paused||modalOpen()){release();last=0;return}
  const dt=last?Math.min(34,now-last):16
  last=now
  step(dt)
@@ -337,7 +340,7 @@ function update(now){
  else for(const b of bodies){b.vx=b.vy=0;b.hit=0}
 }
 function reset(e){
- if(e&&e.target.closest('button,a,dialog'))return
+ if(e&&inputBlocked(e))return
  absorptions=[]
  bodies=[body(homeX,homeY,base)]
  calm=0;clearTrail();paint()
@@ -352,6 +355,7 @@ function resize(){
 }
 // Browsers merge fast moves into one event. A blade needs every sample, so ask for them.
 function track(e){
+ if(inputBlocked(e)){release();return}
  const merged=e.getCoalescedEvents&&e.getCoalescedEvents()
  for(const ev of (merged&&merged.length?merged:[e])){
   const now=ev.timeStamp,x=ev.clientX*scale,y=ev.clientY*scale
@@ -362,13 +366,28 @@ function track(e){
  calm=0;request()
 }
 function release(){pLive=false;holdOff=false;pvx=pvy=0;clearTrail()}
-function press(e){holdOff=false;pvx=pvy=0;pt=e.timeStamp;px=e.clientX*scale;py=e.clientY*scale;pLive=true;clearTrail();calm=0;request()}
+function press(e){if(inputBlocked(e)){release();return}holdOff=false;pvx=pvy=0;pt=e.timeStamp;px=e.clientX*scale;py=e.clientY*scale;pLive=true;clearTrail();calm=0;request()}
 pause.onclick=()=>{
  paused=!paused;last=0;calm=0
  pause.textContent=paused?'▷':'Ⅱ'
  pause.title=paused?'Resume motion':'Pause motion'
  pause.setAttribute('aria-label',pause.title)
- clearTrail();request()
+ release();request()
+}
+// Dialogs may stack. Suspend until the final popup closes, not just the top one.
+// Discard buffered swipes so a click to close a dialog cannot cut the sphere.
+function syncModal(){
+ const blocked=modalOpen()
+ if(blocked===modalBlocked)return
+ modalBlocked=blocked;release();last=0;calm=0
+ if(blocked){
+  if(frame){cancelAnimationFrame(frame);frame=0}
+ }else request()
+}
+if(typeof MutationObserver==='function'&&document.body){
+ new MutationObserver(syncModal).observe(document.body,{
+  childList:true,subtree:true,attributes:true,attributeFilter:['open']
+ })
 }
 addEventListener('resize',resize)
 addEventListener('pointermove',track,{passive:true})
