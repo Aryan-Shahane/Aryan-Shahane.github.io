@@ -6,11 +6,17 @@ function waves(){return many(40,i=>'<path stroke="#1645f8" opacity=".78" stroke-
 function blocks(){return [[212,55],[148,91],[276,91],[212,127],[340,127],[276,163]].map(([x,y])=>`<g transform="translate(${x} ${y})" stroke="#101218" stroke-linejoin="round"><path fill="#fdfbf7" d="M0-30 55 0 0 30-55 0Z"/><path fill="#080808" d="M-55 0 0 30V78L-55 48Z"/><path fill="#353535" d="M55 0 0 30V78L55 48Z"/></g>`).join('')}
 const names=['projects','experience','about'],url=n=>''+n+'.json'
 let data={},result=[],seq=0,select
-const ready=Promise.all(names.map(async n=>data[n]=await (await fetch(url(n))).json()))
+const ready=Promise.all(names.map(async n=>data[n]=await (await fetch(url(n)+(n==="projects"?"?v=20261219b":""))).json()))
 const linkedin='https://www.linkedin.com/in/aryan-shahane-260774278'
 function home(){document.querySelectorAll('dialog').forEach(d=>d.close())}
 function contact(){return `<a href="mailto:${data.about.email}">Email ↗</a><a href="${data.about.github}">GitHub ↗</a><a href="${linkedin}">LinkedIn ↗</a>`}
 function chart(){return many(23,i=>`<path stroke="white" opacity=".8" fill="none" stroke-width="1.8" d="M0 ${160+4*i} Q90 ${30+i*9} 154 ${135+2*i} T268 ${90+i*3} T400 ${15+i*4}"/>`)}
+function projectArt(p,i){
+ if(p.name==='LangLegacy')return '<span class="art langlegacy-art"><span class="langlegacy-image"><img src="langlegacy.webp" alt="LangLegacy winner artwork featuring a microphone and a world map" width="414" height="406"></span></span>'
+ if(p.name==='ResearchCollab')return '<span class="art researchcollab-art"><img src="researchcollab.webp" alt="ResearchCollab logo" width="67" height="94"><span class="researchcollab-wordmark">researchcollab</span></span>'
+ const illustration=[chip,waves,blocks,chart][i]||blocks
+ return '<span class="art"><svg viewBox="0 0 400 260" aria-hidden="true">'+illustration()+'</svg></span>'
+}
 function layout(grid){
 $('.projects').className='projects '+(grid?'grid':'list')
 document.querySelectorAll('.switch button').forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===grid))
@@ -28,7 +34,7 @@ async function openPage(name){
  const p=projects[name]
  container.innerHTML=`<h2>${p.focus}</h2><p class="copy">${p.detail}</p>${p.stack.join(' &nbsp; / &nbsp; ')}<div class="links"><button onclick="this.closest('dialog').close()">← All work</button><button onclick="this.closest('dialog').close();openPage(${(name+1)%projects.length})">Next project →</button></div>`
  }else if(name==='Work'){
- container.innerHTML='<div class="projects grid">'+projects.map((p,i)=>`<button class="project" onclick="openPage(${i})">${p.name==="LangLegacy"?'<span class="art langlegacy-art"><span class="langlegacy-image"><img src="langlegacy.webp" alt="LangLegacy winner artwork featuring a microphone and a world map" width="414" height="406"></span></span>':'<span class="art"><svg viewBox="0 0 400 260" aria-hidden="true">'+[chip,waves,blocks,chart][i]()+'</svg></span>'}<b>${p.name}</b><small>${p.focus}</small></button>`).join('')+'</div>'
+ container.innerHTML='<div class="projects grid">'+projects.map((p,i)=>`<button class="project" onclick="openPage(${i})">${projectArt(p,i)}<b>${p.name}</b><small>${p.focus}</small></button>`).join('')+'</div>'
  }else if(name==='About'){
  container.innerHTML=`<h2>Aryan Shahane</h2><p class="copy">I grew up in Cupertino and moved to West Lafayette to study Data Science at Purdue.</p><p class="copy">One summer, I found an investment missing from a report by checking it against the original records. Now I work with scientists at Johnson &amp; Johnson on a similar question. When an AI agent hands you a table, how do you know it got the numbers right?</p><p class="copy">I build tools that let people follow the steps and check for themselves.</p><div class="links"><button onclick="this.closest('dialog').close();openPage('Work')">See my work →</button><button onclick="openPage('Résumé')">Résumé</button>${contact()}</div>`
  }else if(name==='Contact'){

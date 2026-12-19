@@ -39,5 +39,17 @@
       "SQL",
       "Azure"
     ]
+  },
+  {
+    "name": "ResearchCollab",
+    "focus": "Research discovery and collaboration",
+    "stack": [
+      "React / Next.js",
+      "FastAPI",
+      "PostgreSQL",
+      "GraphQL",
+      "Swift"
+    ],
+    "detail": "I built ResearchCollab to help students discover research opportunities and connect with professors. I developed the web platform and mobile experience, including dedicated views for students and professors, with APIs backed by PostgreSQL."
   }
 ]
