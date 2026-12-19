@@ -20,7 +20,7 @@
       "FastAPI",
       "IBM Cloudant"
     ],
-    "detail": "Inspired by the way endangered languages are passed down through elders’ voices, and how much is lost when learning resources only contain text, we built LangLegacy to help preserve oral traditions for future generations. Our platform combines an audio-first dictionary grounded in recordings of native speakers, AI-powered vocabulary extraction, community storytelling, and flashcards. We placed in the Top 5 at the 2026 IBM Z × UNSA Sheridan Hackathon."
+    "detail": "Inspired by endangered languages passed down through oral traditions, we built LangLegacy to preserve native speakers’ voices with an AI-powered audio dictionary. Top 5 at the 2026 IBM Z × UNSA Sheridan Hackathon."
   },
   {
     "name": "Purdue Stack",

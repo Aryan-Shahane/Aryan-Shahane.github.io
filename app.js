@@ -6,7 +6,7 @@ function waves(){return many(40,i=>'<path stroke="#1645f8" opacity=".78" stroke-
 function blocks(){return [[212,55],[148,91],[276,91],[212,127],[340,127],[276,163]].map(([x,y])=>`<g transform="translate(${x} ${y})" stroke="#101218" stroke-linejoin="round"><path fill="#fdfbf7" d="M0-30 55 0 0 30-55 0Z"/><path fill="#080808" d="M-55 0 0 30V78L-55 48Z"/><path fill="#353535" d="M55 0 0 30V78L55 48Z"/></g>`).join('')}
 const names=['projects','experience','about'],url=n=>''+n+'.json'
 let data={},result=[],seq=0,select
-const ready=Promise.all(names.map(async n=>data[n]=await (await fetch(url(n)+(n==="projects"?"?v=20261219d":""))).json()))
+const ready=Promise.all(names.map(async n=>data[n]=await (await fetch(url(n)+(n==="projects"?"?v=20261219e":""))).json()))
 const linkedin='https://www.linkedin.com/in/aryan-shahane-260774278'
 function home(){document.querySelectorAll('dialog').forEach(d=>d.close())}
 function contact(){return `<a href="mailto:${data.about.email}">Email ↗</a><a href="${data.about.github}">GitHub ↗</a><a href="${linkedin}">LinkedIn ↗</a>`}
