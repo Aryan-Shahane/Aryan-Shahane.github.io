@@ -14,10 +14,10 @@ h2,.copy{font:normal clamp(25px,2.3vw,34px)/1.1 'Times New Roman',serif;letter-s
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body{overflow:visible;height:auto}body>:not(dialog[open]),dialog:not(:last-of-type),.head,.links{display:none!important}dialog[open],.content{position:static;max-height:none;overflow:visible;width:100%;background:white;box-shadow:none;padding:0}dialog::backdrop{background:white}}
 
-/* Show the supplied LangLegacy artwork and winner ribbon without duplicating its card text. */
-.project .langlegacy-art{display:grid;place-items:center;background:#203627}
-.langlegacy-image{position:relative;display:block;height:100%;width:72.48%;overflow:hidden}
-.langlegacy-image img{display:block;width:100%;height:auto;position:absolute;left:0;top:0}
+/* Crop the supplied screenshot to its artwork, keeping the winner ribbon in view. */
+.project:nth-child(2) .langlegacy-art{display:block;position:relative;background:#203627}
+.langlegacy-image{position:absolute;inset:0;display:block;overflow:hidden}
+.langlegacy-image img{display:block;width:102.73%;height:auto;position:absolute;left:-1.24%;top:-1.1%}
 .list .langlegacy-art{display:none}
 .analytics-choice[hidden],#analytics-settings[hidden]{display:none}
 .analytics-choice{position:fixed;z-index:3;left:20px;bottom:67px;width:min(340px,calc(100% - 40px));padding:16px 18px;background:#1c1c1c;color:#f6f6f6;border:1px solid #484848;border-radius:8px;box-shadow:0 6px 24px #0006;font:13px/1.45 Arial,sans-serif;letter-spacing:0}
@@ -56,3 +56,15 @@ h2,.copy{font:normal clamp(25px,2.3vw,34px)/1.1 'Times New Roman',serif;letter-s
 .photo-full{display:grid;place-items:center;padding:4px 18px 20px}
 .photo-full img{display:block;max-width:100%;width:auto;height:auto;max-height:calc(86dvh - 72px);object-fit:contain;filter:drop-shadow(1px 5px 5px #19191924)}
 @media(max-width:560px){.about-top{align-items:flex-start;gap:8px 15px}.about-toggle{font-size:13px}.about-gallery{padding:10px 0 0}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 4px;padding:0 2px 10px}.photo-card:nth-child(n){margin:0}.photo-card:nth-child(even){margin-top:15px}}
+
+/* The list inherits each project's own artwork at thumbnail scale. */
+.list .project{display:grid;grid-template-columns:clamp(64px,10vw,92px) minmax(0,1fr) minmax(0,38%);align-items:center;gap:16px;min-height:74px;padding:12px 0}
+.list .project .art{display:block;grid-column:1;aspect-ratio:2.1;width:100%;margin:0;border-radius:3px;box-shadow:0 1px 4px #0001;outline:1px solid #0000000d}
+.list .project .brand-art{display:grid;place-items:center}
+.list .project .researchcollab-art{display:grid;place-items:center}
+.list .researchcollab-art img{height:78%;width:auto;max-height:36px}
+.list .researchcollab-wordmark{display:none}
+.list .project b{grid-column:2;min-width:0;overflow-wrap:break-word}
+.list .project small{grid-column:3;min-width:0;color:#555}
+.list .project:hover b,.list .project:focus-visible b{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.list .project{grid-template-columns:68px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:4px;min-height:70px;padding:12px 0}.list .project .art{grid-row:1/3;align-self:center}.list .project b{grid-column:2;grid-row:1;align-self:end}.list .project small{grid-column:2;grid-row:2;text-align:left;align-self:start}}
