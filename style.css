@@ -1,5 +1,5 @@
 *{box-sizing:border-box}body{margin:0;background:black;color:#fff;font:16px 'Times New Roman',serif;height:100dvh;overflow:hidden;letter-spacing:-.025em}
-canvas,main{position:fixed;inset:0;width:100%;height:100%}
+canvas,main{position:fixed;inset:0;width:100%;height:100%}canvas{touch-action:none}main{touch-action:none}
 main{display:grid;place-items:center;text-align:center;font-size:clamp(23px,1.92vw,37px);letter-spacing:-.038em;text-shadow:0 1px 12px #0006}
 main p{padding:0 18px;animation:rise .95s .22s both}button,a{background:none;text-shadow:inherit;letter-spacing:inherit;border:0;color:inherit;text-decoration:none;cursor:pointer;font:inherit;padding:0}button,a,select{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:2px solid #a4b3ff;outline-offset:4px}
 main button{padding:10px 0;white-space:nowrap}i{display:inline-block;width:.52em;height:.52em;background:currentColor;border-radius:50%;margin-left:.22em;vertical-align:.01em;transition:transform .28s}main button:hover i,main button:focus-visible i{transform:scale(1.45)}
