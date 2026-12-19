@@ -25,25 +25,22 @@ $('.projects').className='projects '+(grid?'grid':'list')
 document.querySelectorAll('.switch button').forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===grid))
 }
 const aboutPhotos=[
- {src:'about-ocean.webp',alt:'Ocean waves under a blue sky',width:380,height:482},
- {src:'about-trail.webp',alt:'A winding trail through green trees',width:380,height:483},
- {src:'about-green-glass.webp',alt:'A bright green glass pumpkin held in a hand',width:381,height:482},
- {src:'about-striped-glass.webp',alt:'A striped glass pumpkin with curled stems',width:380,height:483}
+ {src:'about-ocean.webp',alt:'Ocean waves under a blue sky',width:380,height:482,title:'By the water',note:'Blue skies, ocean waves, and a moment of quiet.'},
+ {src:'about-trail.webp',alt:'A winding trail through green trees',width:380,height:483,title:'The scenic route',note:'A little green escape along a winding woodland trail.'},
+ {src:'about-green-glass.webp',alt:'A bright green glass pumpkin held in a hand',width:381,height:482,title:'A splash of color',note:'A little glass pumpkin with vivid green color and a golden stem.'},
+ {src:'about-striped-glass.webp',alt:'A striped glass pumpkin with curled stems',width:380,height:483,title:'In the details',note:'Swirls, stripes, and the delicate curves of a glass pumpkin.'}
 ]
-function photoMarkup(photo,loading='lazy'){
- return `<img src="${photo.src}" alt="${photo.alt}" width="${photo.width}" height="${photo.height}" loading="${loading}" decoding="async">`
+function photoMarkup(photo,i){
+ return `<button type="button" class="photo-card photo-card-${i+1}" aria-label="Flip photo: ${photo.alt}" aria-pressed="false"><span class="photo-rotor"><span class="photo-front"><img src="${photo.src}" alt="${photo.alt}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async"></span><span class="photo-back" id="photo-note-${i}" aria-hidden="true"><strong>${photo.title}</strong><span>${photo.note}</span></span></span></button>`
 }
-function openAboutPhoto(i){
- const photo=aboutPhotos[i]
- const viewer=document.createElement('dialog')
- viewer.className='photo-viewer'
- viewer.setAttribute('aria-label',photo.alt)
- viewer.innerHTML=`<div class="head"><strong>Photo</strong><button class="close" aria-label="Close photo">×</button></div><div class="photo-full">${photoMarkup(photo,'eager')}</div>`
- viewer.querySelector('.close').onclick=()=>viewer.close()
- viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
- viewer.onclose=()=>viewer.remove()
- document.body.append(viewer)
- viewer.showModal()
+function flipPhoto(card){
+ const flipped=card.getAttribute('aria-pressed')!=='true'
+ const front=card.querySelector('.photo-front'),back=card.querySelector('.photo-back')
+ card.setAttribute('aria-pressed',String(flipped))
+ front.setAttribute('aria-hidden',String(flipped))
+ back.setAttribute('aria-hidden',String(!flipped))
+ if(flipped)card.setAttribute('aria-describedby',back.id)
+ else card.removeAttribute('aria-describedby')
 }
 function configureAbout(container){
  const toggle=container.querySelector('.about-toggle'),title=container.querySelector('h2')
@@ -57,7 +54,7 @@ function configureAbout(container){
   toggle.setAttribute('aria-expanded',String(open))
   container.scrollTop=0
  }
- gallery.querySelectorAll('.photo-card').forEach((card,i)=>card.onclick=()=>openAboutPhoto(i))
+ gallery.querySelectorAll('.photo-card').forEach(card=>card.onclick=()=>flipPhoto(card))
 }
 async function openPage(name){
  try{await ready}catch{return alert('Could not load portfolio data. Please refresh the page.')}
@@ -74,7 +71,7 @@ async function openPage(name){
  }else if(name==='Work'){
  container.innerHTML='<div class="projects grid">'+projects.map((p,i)=>`<button class="project" onclick="openPage(${i})">${projectArt(p,i)}<b>${p.name}</b><small>${p.focus}</small></button>`).join('')+'</div>'
  }else if(name==='About'){
- container.innerHTML=`<div class="about-top"><h2>Aryan Shahane</h2><button class="about-toggle" aria-expanded="false" aria-controls="about-gallery">Beyond the résumé ↗</button></div><div class="about-bio"><p class="copy">I grew up in Cupertino and moved to West Lafayette to study Data Science at Purdue.</p><p class="copy">One summer, I found an investment missing from a report by checking it against the original records. Now I work with scientists at Johnson &amp; Johnson on a similar question. When an AI agent hands you a table, how do you know it got the numbers right?</p><p class="copy">I build tools that let people follow the steps and check for themselves.</p><div class="links"><button onclick="this.closest('dialog').close();openPage('Work')">See my work →</button><button onclick="openPage('Résumé')">Résumé</button>${contact()}</div></div><div class="about-gallery" id="about-gallery" hidden><div class="photo-grid">${aboutPhotos.map((photo,i)=>`<button class="photo-card photo-card-${i+1}" aria-label="View photo: ${photo.alt}" title="${photo.alt}">${photoMarkup(photo)}</button>`).join('')}</div></div>`
+ container.innerHTML=`<div class="about-top"><h2>Aryan Shahane</h2><button class="about-toggle" aria-expanded="false" aria-controls="about-gallery">Beyond the résumé ↗</button></div><div class="about-bio"><p class="copy">I grew up in Cupertino and moved to West Lafayette to study Data Science at Purdue.</p><p class="copy">One summer, I found an investment missing from a report by checking it against the original records. Now I work with scientists at Johnson &amp; Johnson on a similar question. When an AI agent hands you a table, how do you know it got the numbers right?</p><p class="copy">I build tools that let people follow the steps and check for themselves.</p><div class="links"><button onclick="this.closest('dialog').close();openPage('Work')">See my work →</button><button onclick="openPage('Résumé')">Résumé</button>${contact()}</div></div><div class="about-gallery" id="about-gallery" hidden><p class="photo-hint">Click or tap a photo to see the other side.</p><div class="photo-grid">${aboutPhotos.map(photoMarkup).join('')}</div></div>`
  configureAbout(container)
  }else if(name==='Contact'){
  container.innerHTML=`<a class="email" href="mailto:${a.email}">${a.email} ↗</a><div class="links">${contact()}<button onclick="copyAddress(this)">Copy email</button></div>`

@@ -46,15 +46,25 @@ h2,.copy{font:normal clamp(25px,2.3vw,34px)/1.1 'Times New Roman',serif;letter-s
 .about-bio[hidden],.about-gallery[hidden]{display:none}
 .about-gallery{padding:16px 0 18px;animation:rise .35s both}
 .photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:center;isolation:isolate;padding:10px 4px 22px}
-.photo-card{display:block;position:relative;min-width:0;transition:transform .28s ease;filter:drop-shadow(1px 5px 5px #19191924);animation:rise .55s backwards}
+.photo-card{display:block;position:relative;min-width:0;transition:transform .28s ease;perspective:850px;animation:rise .55s backwards}
 .photo-card img{display:block;width:100%;height:auto}
 .photo-card:nth-child(2){margin-top:22px;margin-left:-6px;animation-delay:.06s}
 .photo-card:nth-child(3){margin-top:-10px;margin-left:-6px;animation-delay:.12s}
 .photo-card:nth-child(4){margin-top:24px;margin-left:-6px;animation-delay:.18s}
 .photo-card:hover,.photo-card:focus-visible{transform:translateY(-8px) scale(1.035);z-index:1}
-.photo-viewer{width:min(430px,92vw)}
-.photo-full{display:grid;place-items:center;padding:4px 18px 20px}
-.photo-full img{display:block;max-width:100%;width:auto;height:auto;max-height:calc(86dvh - 72px);object-fit:contain;filter:drop-shadow(1px 5px 5px #19191924)}
+/* Each original Polaroid turns over to a paper note. */
+.photo-hint{font:13px/1.4 Arial,sans-serif;color:#62625d;margin:0 4px 12px}
+.photo-rotor{display:block;position:relative;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.22,.74,.25,1)}
+.photo-card[aria-pressed=true] .photo-rotor{transform:rotateY(180deg)}
+.photo-front,.photo-back{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.photo-front{display:block;filter:drop-shadow(1px 5px 5px #19191924)}
+.photo-back{position:absolute;inset:3% 5%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;text-align:left;padding:clamp(10px,1.5vw,17px);background:#fffcf2;color:#272720;border:1px solid #e0dbce;box-shadow:1px 4px 7px #19191928;transform:rotateY(180deg) rotate(var(--note-tilt,3deg))}
+.photo-card:nth-child(even){--note-tilt:-3deg}
+.photo-back strong{font:normal clamp(17px,1.7vw,23px)/1.12 'Times New Roman',serif;letter-spacing:-.035em}
+.photo-back>span{font:13px/1.4 Arial,sans-serif;letter-spacing:-.02em;color:#54514b}
+.photo-card[aria-pressed=true]{z-index:2}
+@media(max-width:360px){.photo-back{padding:9px;gap:6px}.photo-back strong{font-size:16px}.photo-back>span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.photo-rotor{transition:none}}
 @media(max-width:560px){.about-top{align-items:flex-start;gap:8px 15px}.about-toggle{font-size:13px}.about-gallery{padding:10px 0 0}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 4px;padding:0 2px 10px}.photo-card:nth-child(n){margin:0}.photo-card:nth-child(even){margin-top:15px}}
 
 /* The list inherits each project's own artwork at thumbnail scale. */
