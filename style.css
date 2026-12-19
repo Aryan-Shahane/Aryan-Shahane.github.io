@@ -38,3 +38,21 @@ h2,.copy{font:normal clamp(25px,2.3vw,34px)/1.1 'Times New Roman',serif;letter-s
 .prf-art img{width:91%;height:91%}
 .project .tenon-art{background:#0e2e1c}
 .list .brand-art{display:none}
+
+/* An optional scrapbook, with the original photo borders and transparent corners intact. */
+.about-top{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;margin-bottom:24px}
+.about-top h2{margin:0}
+.about-toggle{font:14px/1.35 Arial,sans-serif;border-bottom:1px solid currentColor;padding-bottom:4px;white-space:nowrap}
+.about-bio[hidden],.about-gallery[hidden]{display:none}
+.about-gallery{padding:16px 0 18px;animation:rise .35s both}
+.photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:center;isolation:isolate;padding:10px 4px 22px}
+.photo-card{display:block;position:relative;min-width:0;transition:transform .28s ease;filter:drop-shadow(1px 5px 5px #19191924);animation:rise .55s backwards}
+.photo-card img{display:block;width:100%;height:auto}
+.photo-card:nth-child(2){margin-top:22px;margin-left:-6px;animation-delay:.06s}
+.photo-card:nth-child(3){margin-top:-10px;margin-left:-6px;animation-delay:.12s}
+.photo-card:nth-child(4){margin-top:24px;margin-left:-6px;animation-delay:.18s}
+.photo-card:hover,.photo-card:focus-visible{transform:translateY(-8px) scale(1.035);z-index:1}
+.photo-viewer{width:min(430px,92vw)}
+.photo-full{display:grid;place-items:center;padding:4px 18px 20px}
+.photo-full img{display:block;max-width:100%;width:auto;height:auto;max-height:calc(86dvh - 72px);object-fit:contain;filter:drop-shadow(1px 5px 5px #19191924)}
+@media(max-width:560px){.about-top{align-items:flex-start;gap:8px 15px}.about-toggle{font-size:13px}.about-gallery{padding:10px 0 0}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 4px;padding:0 2px 10px}.photo-card:nth-child(n){margin:0}.photo-card:nth-child(even){margin-top:15px}}

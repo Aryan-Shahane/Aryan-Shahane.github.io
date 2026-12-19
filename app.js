@@ -6,7 +6,7 @@ function waves(){return many(40,i=>'<path stroke="#1645f8" opacity=".78" stroke-
 function blocks(){return [[212,55],[148,91],[276,91],[212,127],[340,127],[276,163]].map(([x,y])=>`<g transform="translate(${x} ${y})" stroke="#101218" stroke-linejoin="round"><path fill="#fdfbf7" d="M0-30 55 0 0 30-55 0Z"/><path fill="#080808" d="M-55 0 0 30V78L-55 48Z"/><path fill="#353535" d="M55 0 0 30V78L55 48Z"/></g>`).join('')}
 const names=['projects','experience','about'],url=n=>''+n+'.json'
 let data={},result=[],seq=0,select
-const ready=Promise.all(names.map(async n=>data[n]=await (await fetch(url(n)+(n==="projects"?"?v=20261219c":""))).json()))
+const ready=Promise.all(names.map(async n=>data[n]=await (await fetch(url(n)+(n==="projects"?"?v=20261219d":""))).json()))
 const linkedin='https://www.linkedin.com/in/aryan-shahane-260774278'
 function home(){document.querySelectorAll('dialog').forEach(d=>d.close())}
 function contact(){return `<a href="mailto:${data.about.email}">Email ↗</a><a href="${data.about.github}">GitHub ↗</a><a href="${linkedin}">LinkedIn ↗</a>`}
@@ -24,6 +24,41 @@ function layout(grid){
 $('.projects').className='projects '+(grid?'grid':'list')
 document.querySelectorAll('.switch button').forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===grid))
 }
+const aboutPhotos=[
+ {src:'about-ocean.webp',alt:'Ocean waves under a blue sky',width:380,height:482},
+ {src:'about-trail.webp',alt:'A winding trail through green trees',width:380,height:483},
+ {src:'about-green-glass.webp',alt:'A bright green glass pumpkin held in a hand',width:381,height:482},
+ {src:'about-striped-glass.webp',alt:'A striped glass pumpkin with curled stems',width:380,height:483}
+]
+function photoMarkup(photo,loading='lazy'){
+ return `<img src="${photo.src}" alt="${photo.alt}" width="${photo.width}" height="${photo.height}" loading="${loading}" decoding="async">`
+}
+function openAboutPhoto(i){
+ const photo=aboutPhotos[i]
+ const viewer=document.createElement('dialog')
+ viewer.className='photo-viewer'
+ viewer.setAttribute('aria-label',photo.alt)
+ viewer.innerHTML=`<div class="head"><strong>Photo</strong><button class="close" aria-label="Close photo">×</button></div><div class="photo-full">${photoMarkup(photo,'eager')}</div>`
+ viewer.querySelector('.close').onclick=()=>viewer.close()
+ viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
+ viewer.onclose=()=>viewer.remove()
+ document.body.append(viewer)
+ viewer.showModal()
+}
+function configureAbout(container){
+ const toggle=container.querySelector('.about-toggle'),title=container.querySelector('h2')
+ const bio=container.querySelector('.about-bio'),gallery=container.querySelector('.about-gallery')
+ toggle.onclick=()=>{
+  const open=gallery.hidden
+  bio.hidden=open
+  gallery.hidden=!open
+  title.textContent=open?'Beyond the résumé':'Aryan Shahane'
+  toggle.textContent=open?'← Back to about':'Beyond the résumé ↗'
+  toggle.setAttribute('aria-expanded',String(open))
+  container.scrollTop=0
+ }
+ gallery.querySelectorAll('.photo-card').forEach((card,i)=>card.onclick=()=>openAboutPhoto(i))
+}
 async function openPage(name){
  try{await ready}catch{return alert('Could not load portfolio data. Please refresh the page.')}
  const a=data.about,projects=data.projects
@@ -39,7 +74,8 @@ async function openPage(name){
  }else if(name==='Work'){
  container.innerHTML='<div class="projects grid">'+projects.map((p,i)=>`<button class="project" onclick="openPage(${i})">${projectArt(p,i)}<b>${p.name}</b><small>${p.focus}</small></button>`).join('')+'</div>'
  }else if(name==='About'){
- container.innerHTML=`<h2>Aryan Shahane</h2><p class="copy">I grew up in Cupertino and moved to West Lafayette to study Data Science at Purdue.</p><p class="copy">One summer, I found an investment missing from a report by checking it against the original records. Now I work with scientists at Johnson &amp; Johnson on a similar question. When an AI agent hands you a table, how do you know it got the numbers right?</p><p class="copy">I build tools that let people follow the steps and check for themselves.</p><div class="links"><button onclick="this.closest('dialog').close();openPage('Work')">See my work →</button><button onclick="openPage('Résumé')">Résumé</button>${contact()}</div>`
+ container.innerHTML=`<div class="about-top"><h2>Aryan Shahane</h2><button class="about-toggle" aria-expanded="false" aria-controls="about-gallery">Beyond the résumé ↗</button></div><div class="about-bio"><p class="copy">I grew up in Cupertino and moved to West Lafayette to study Data Science at Purdue.</p><p class="copy">One summer, I found an investment missing from a report by checking it against the original records. Now I work with scientists at Johnson &amp; Johnson on a similar question. When an AI agent hands you a table, how do you know it got the numbers right?</p><p class="copy">I build tools that let people follow the steps and check for themselves.</p><div class="links"><button onclick="this.closest('dialog').close();openPage('Work')">See my work →</button><button onclick="openPage('Résumé')">Résumé</button>${contact()}</div></div><div class="about-gallery" id="about-gallery" hidden><div class="photo-grid">${aboutPhotos.map((photo,i)=>`<button class="photo-card photo-card-${i+1}" aria-label="View photo: ${photo.alt}" title="${photo.alt}">${photoMarkup(photo)}</button>`).join('')}</div></div>`
+ configureAbout(container)
  }else if(name==='Contact'){
  container.innerHTML=`<a class="email" href="mailto:${a.email}">${a.email} ↗</a><div class="links">${contact()}<button onclick="copyAddress(this)">Copy email</button></div>`
  }else if(name==='Résumé'){
