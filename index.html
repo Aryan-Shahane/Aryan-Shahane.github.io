@@ -8,7 +8,12 @@
 <canvas aria-hidden="true"></canvas>
 <header><h1><button onclick="home()">aryan shahane</button></h1><span>Software engineering &amp; data science</span><button class="contact" onclick="openPage('Contact')">⟶ &nbsp;Contact</button></header>
 <main><p>Explore <button onclick="openPage('Work')">my work<i></i></button> or get to know <button onclick="openPage('About')">me<i></i></button>.</p></main>
-<footer><button id="pause" aria-label="Pause motion" title="Pause motion">Ⅱ</button><button onclick="openPage('Résumé')">Résumé</button><a href="https://github.com/Aryan-Shahane">GitHub ↗</a><button onclick="openPage('Developer')">Developer</button></footer>
+<footer><button id="pause" aria-label="Pause motion" title="Pause motion">Ⅱ</button><button onclick="openPage('Résumé')">Résumé</button><a href="https://github.com/Aryan-Shahane">GitHub ↗</a><button onclick="openPage('Developer')">Developer</button><button id="analytics-settings" aria-label="Analytics privacy settings" hidden>Privacy</button></footer>
 <div id="pointer"></div>
+<aside id="analytics-choice" class="analytics-choice" aria-label="Analytics privacy choices" hidden>
+  <strong>Optional site analytics</strong>
+  <p>Allow Google Analytics to measure visits and site usage. No advertising tracking.</p>
+  <div class="analytics-actions"><button id="analytics-decline">No thanks</button><button id="analytics-allow">Allow analytics</button></div>
+</aside>
 <template id="api"><div class="bar"><strong>GET</strong><select aria-label="Choose an endpoint"></select><button onclick="execute()">Run ▶</button></div><div class="tabs"><button onclick="render(0)">Response</button><button onclick="render(1)">Headers</button><output></output></div><pre></pre></template>
-<script src="scene.js"></script><script src="app.js"></script></body></html>
+<script src="analytics.js"></script><script src="scene.js"></script><script src="app.js"></script></body></html>

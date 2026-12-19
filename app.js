@@ -28,13 +28,13 @@ async function openPage(name){
  const p=projects[name]
  container.innerHTML=`<h2>${p.focus}</h2><p class="copy">${p.detail}</p>${p.stack.join(' &nbsp; / &nbsp; ')}<div class="links"><button onclick="this.closest('dialog').close()">← All work</button><button onclick="this.closest('dialog').close();openPage(${(name+1)%projects.length})">Next project →</button></div>`
  }else if(name==='Work'){
- container.innerHTML='<div class="projects grid">'+projects.map((p,i)=>`<button class="project" onclick="openPage(${i})"><span class="art"><svg viewBox="0 0 400 260" aria-hidden="true">${[chip,waves,blocks,chart][i]()}</svg></span><b>${p.name}</b><small>${p.focus}</small></button>`).join('')+'</div>'
+ container.innerHTML='<div class="projects grid">'+projects.map((p,i)=>`<button class="project" onclick="openPage(${i})">${p.name==="LangLegacy"?'<span class="art langlegacy-art"><span class="langlegacy-image"><img src="langlegacy.webp" alt="LangLegacy winner artwork featuring a microphone and a world map" width="414" height="406"></span></span>':'<span class="art"><svg viewBox="0 0 400 260" aria-hidden="true">'+[chip,waves,blocks,chart][i]()+'</svg></span>'}<b>${p.name}</b><small>${p.focus}</small></button>`).join('')+'</div>'
  }else if(name==='About'){
  container.innerHTML=`<h2>Aryan Shahane</h2><p class="copy">I grew up in Cupertino and moved to West Lafayette to study Data Science at Purdue.</p><p class="copy">One summer, I found an investment missing from a report by checking it against the original records. Now I work with scientists at Johnson &amp; Johnson on a similar question. When an AI agent hands you a table, how do you know it got the numbers right?</p><p class="copy">I build tools that let people follow the steps and check for themselves.</p><div class="links"><button onclick="this.closest('dialog').close();openPage('Work')">See my work →</button><button onclick="openPage('Résumé')">Résumé</button>${contact()}</div>`
  }else if(name==='Contact'){
  container.innerHTML=`<a class="email" href="mailto:${a.email}">${a.email} ↗</a><div class="links">${contact()}<button onclick="copyAddress(this)">Copy email</button></div>`
  }else if(name==='Résumé'){
- container.innerHTML=`<div class="cv"><h2>Aryan Shahane</h2><p>${a.email} · github.com/Aryan-Shahane</p><h3>Purdue University</h3><p>${a.education} · Expected ${a.graduation}<br>${a.award}</p>${data.experience.map(e=>`<h3>${e.organization}</h3><small>${e.role} · ${e.dates}</small><p>${e.work}</p>`).join('')}<h3>LangLegacy</h3><p>${projects[1].detail}</p><div class="links"><button onclick="window.print()">Print / Save PDF ↗</button>${contact()}</div></div>`
+ container.innerHTML=`<div class="cv"><h2>Aryan Shahane</h2><p>${a.email} · github.com/Aryan-Shahane</p><h3>Purdue University</h3><p>${a.education} · Expected ${a.graduation}<br>${a.award}</p>${data.experience.map(e=>`<h3>${e.organization}</h3><small>${e.role} · ${e.dates}</small><p>${e.work}</p>`).join('')}<h3>LangLegacy</h3><p>${projects[1].detail}</p><div class="links"><button onclick="window.portfolioEvent?.('resume_print');window.print()">Print / Save PDF ↗</button>${contact()}</div></div>`
  }else{
  panel.className='dark';container.append($('#api').content.cloneNode(true))
  select=container.querySelector('select')
@@ -42,6 +42,9 @@ async function openPage(name){
  select.onchange=execute
  }
  document.body.append(panel);panel.showModal()
+ if(detail)window.portfolioEvent?.('project_view',{project_name:label})
+ else if(name==='Résumé')window.portfolioEvent?.('resume_view')
+ else window.portfolioEvent?.('section_view',{section_name:name})
  if(name==='Developer')execute()
  if(detail)panel.style.width='min(650px,84vw)'
  panel.querySelector('.close').onclick=()=>panel.close()
@@ -61,6 +64,7 @@ async function openPage(name){
  }
 }
 async function copyAddress(b){
+ window.portfolioEvent?.('contact_click',{contact_method:'copy_email'})
  try{await navigator.clipboard.writeText(data.about.email);b.textContent='Copied ✓'}catch{b.textContent=data.about.email}
 }
 async function execute(){
