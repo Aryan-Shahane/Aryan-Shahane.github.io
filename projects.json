@@ -33,14 +33,20 @@
     "image": "langlegacy-interface.webp"
   },
   {
-    "name": "Purdue Stack",
-    "focus": "Platform integrations",
+    "name": "ResearchCollab",
+    "focus": "Research discovery and collaboration",
     "stack": [
-      "REST",
-      "Webhooks",
-      "React"
+      "React / Next.js",
+      "FastAPI",
+      "PostgreSQL",
+      "GraphQL",
+      "Swift"
     ],
-    "detail": "I lead four developers building integrations for Tenon’s marketing platform. I helped connect our API to the interface and added logging, retries and health checks so we could trace what happened when a message failed."
+    "detail": "I built ResearchCollab to help students discover research opportunities and connect with professors. I developed the web platform and mobile experience, including dedicated views for students and professors, with APIs backed by PostgreSQL.",
+    "image": "researchcollab-presentation.webp",
+    "image_alt": "Team members presenting our ResearchCollab project; Aryan is not pictured.",
+    "image_credit": "Presenting our project",
+    "image_kind": "photo"
   },
   {
     "name": "Purdue Research Foundation",
@@ -56,17 +62,5 @@
     "image_source": "https://prf.org/investments/",
     "image_kind": "photo",
     "image": "prf-office.webp"
-  },
-  {
-    "name": "ResearchCollab",
-    "focus": "Research discovery and collaboration",
-    "stack": [
-      "React / Next.js",
-      "FastAPI",
-      "PostgreSQL",
-      "GraphQL",
-      "Swift"
-    ],
-    "detail": "I built ResearchCollab to help students discover research opportunities and connect with professors. I developed the web platform and mobile experience, including dedicated views for students and professors, with APIs backed by PostgreSQL."
   }
 ]
