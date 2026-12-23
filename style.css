@@ -99,3 +99,6 @@ h2,.copy{font:normal clamp(25px,2.3vw,34px)/1.1 'Times New Roman',serif;letter-s
 .aida-art img{display:block;width:100%;height:100%;object-fit:cover}
 /* Highlight the published student researcher name without altering the original screenshot. */
 .article-highlight{position:absolute;left:1.55%;top:78.5%;width:21.7%;height:7.4%;background:#ffdf51;mix-blend-mode:multiply;pointer-events:none;border-radius:2px}
+
+.hero{display:flex;flex-direction:column;align-items:center}.hero p{margin:0 0 20px}
+.hero .beyond-cta{display:inline-flex;align-items:center;justify-content:center;background:#dcffac;color:#101510;text-shadow:none;font:600 15px/1.2 Arial,sans-serif;letter-spacing:-.02em;padding:14px 21px;border:1px solid #dcffac;border-radius:999px;box-shadow:0 2px 22px #dcffac26;transition:background .2s,transform .2s;animation:rise .95s .36s both}.hero .beyond-cta:hover{background:#eeffd7;transform:translateY(-2px);color:#101510}.hero .beyond-cta:focus-visible{outline:2px solid white;outline-offset:4px}

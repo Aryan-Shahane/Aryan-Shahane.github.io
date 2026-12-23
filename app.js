@@ -72,6 +72,9 @@ async function openPage(name){
  }else if(name==='About'){
  container.innerHTML=`<div class="about-top"><h2>Aryan Shahane</h2><button class="about-toggle" aria-expanded="false" aria-controls="about-gallery">Beyond the résumé ↗</button></div><div class="about-bio"><p class="copy">I grew up in Cupertino and moved to West Lafayette to study Data Science at Purdue.</p><p class="copy">One summer, I found an investment missing from a report by checking it against the original records. Now I work with scientists at Johnson &amp; Johnson on a similar question. When an AI agent hands you a table, how do you know it got the numbers right?</p><p class="copy">I build tools that let people follow the steps and check for themselves.</p><div class="links"><button onclick="this.closest('dialog').close();openPage('Work')">See my work →</button><button onclick="openPage('Résumé')">Résumé</button>${contact()}</div></div><div class="about-gallery" id="about-gallery" hidden><p class="photo-hint">Click or tap a photo to see the other side.</p><div class="photo-grid">${aboutPhotos.map(photoMarkup).join('')}</div></div>`
  configureAbout(container)
+ }else if(name==='Beyond the Résumé'){
+ container.innerHTML=`<h2>Beyond the résumé</h2><div class="about-gallery"><p class="photo-hint">Click or tap a photo to see the other side.</p><div class="photo-grid">${aboutPhotos.map(photoMarkup).join('')}</div></div>`
+ container.querySelectorAll('.photo-card').forEach(card=>card.onclick=()=>flipPhoto(card))
  }else if(name==='Contact'){
  container.innerHTML=`<a class="email" href="mailto:${a.email}">${a.email} ↗</a><div class="links">${contact()}<button onclick="copyAddress(this)">Copy email</button></div>`
  }else if(name==='Résumé'){
