@@ -25,8 +25,8 @@ function projectArt(p,i){
 const aboutPhotos=[
  {src:'about-ocean.webp',alt:'Ocean waves under a blue sky',width:380,height:482,title:'Getting outside',note:'I like spending time outdoors to clear my head and reset.'},
  {src:'about-trail.webp',alt:'A winding trail through green trees',width:380,height:483,title:'The scenic route',note:'Hiking and trekking are some of my favorite ways to get away from my screen.'},
- {src:'about-green-glass.webp',alt:'A bright green glass pumpkin held in a hand',width:381,height:482,title:'Glass pumpkin hunting',note:'I collect handblown glass pumpkins and enjoy finding ones with unique colors.'},
- {src:'about-striped-glass.webp',alt:'A striped glass pumpkin with curled stems',width:380,height:483,title:'One of a kind',note:'My favorite part of collecting them is that no two pieces are exactly alike.'}
+ {src:'about-green-glass.webp',alt:'A bright green glass piece held in a hand',width:381,height:482,title:'Collecting glass pieces',note:'I collect handblown glass pieces and enjoy finding ones with unique colors.'},
+ {src:'about-striped-glass.webp',alt:'A striped glass piece with curled stems',width:380,height:483,title:'One of a kind',note:'My favorite part of collecting them is that no two pieces are exactly alike.'}
 ]
 function photoMarkup(photo,i){
  return `<button type="button" class="photo-card photo-card-${i+1}" aria-label="Flip photo: ${photo.alt}" aria-pressed="false"><span class="photo-rotor"><span class="photo-front"><img src="${photo.src}" alt="${photo.alt}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async"></span><span class="photo-back" id="photo-note-${i}" aria-hidden="true"><strong>${photo.title}</strong><span>${photo.note}</span></span></span></button>`
