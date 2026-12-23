@@ -62,5 +62,22 @@
     "image_source": "https://prf.org/investments/",
     "image_kind": "photo",
     "image": "prf-office.webp"
+  },
+  {
+    "name": "AIDA³ Purdue",
+    "focus": "Autonomous UAV research",
+    "stack": [
+      "Python",
+      "Reinforcement Learning",
+      "Gymnasium",
+      "ROS"
+    ],
+    "detail": "I helped develop a Gymnasium-based reinforcement learning environment for fixed-wing UAVs navigating indoor pylon courses at Purdue’s AIDA³ Center. I contributed to moving the simulation from 2D to 3D and ROS-based testing. We presented the research at Purdue’s Spring 2026 Undergraduate Research Conference, and I was quoted in Purdue Polytechnic News.",
+    "image": "aida3-article-excerpt.jpg",
+    "image_alt": "Screenshot from Purdue Polytechnic News identifying Aryan Shahane as a student researcher and quoting him about the AIDA³ research experience.",
+    "image_credit": "Featured in Purdue Polytechnic News · May 11, 2026",
+    "image_source": "https://polytechnic.purdue.edu/newsroom/purdue-polytechnic-students-and-faculty-showcase-applied-research-spring-conference",
+    "image_kind": "article",
+    "repo": "https://github.com/VIP-Team-AIDA3/RL_planner"
   }
 ]
