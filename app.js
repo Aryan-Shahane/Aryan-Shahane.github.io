@@ -20,10 +20,7 @@ function projectArt(p,i){
  const illustration=[chip,waves,blocks,chart][i]||blocks
  return '<span class="art"><svg viewBox="0 0 400 260" aria-hidden="true">'+illustration()+'</svg></span>'
 }
-function layout(grid){
-$('.projects').className='projects '+(grid?'grid':'list')
-document.querySelectorAll('.switch button').forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===grid))
-}
+
 const aboutPhotos=[
  {src:'about-ocean.webp',alt:'Ocean waves under a blue sky',width:380,height:482,title:'Getting outside',note:'I like spending time outdoors to clear my head and reset.'},
  {src:'about-trail.webp',alt:'A winding trail through green trees',width:380,height:483,title:'The scenic route',note:'Hiking and trekking are some of my favorite ways to get away from my screen.'},
@@ -63,13 +60,13 @@ async function openPage(name){
  const detail=typeof name==='number'
  const label=detail?projects[name].name:name
  panel.setAttribute('aria-label',label)
- panel.innerHTML=`<div class="head"><strong>${label}</strong>${name==='Work'?'<div class="switch"><button onclick="layout(false)" aria-pressed="false">List</button> / <button onclick="layout(true)" aria-pressed="true">Grid</button></div>':''}<button class="close" aria-label="Close">×</button></div><div class="content"></div>`
+ panel.innerHTML=`<div class="head"><strong>${label}</strong><button class="close" aria-label="Close">×</button></div><div class="content"></div>`
  const container=panel.querySelector('.content')
  if(detail){
  const p=projects[name]
  container.innerHTML=`<h2>${p.focus}</h2><p class="copy">${p.detail}</p>${p.stack.join(' &nbsp; / &nbsp; ')}<div class="links">${p.name==='LangLegacy'?'<a href="https://devpost.com/software/langlegacy" target="_blank" rel="noopener noreferrer">Devpost ↗</a>':''}<button onclick="this.closest('dialog').close()">← All work</button><button onclick="this.closest('dialog').close();openPage(${(name+1)%projects.length})">Next project →</button></div>`
  }else if(name==='Work'){
- container.innerHTML='<div class="projects grid">'+projects.map((p,i)=>`<button class="project" onclick="openPage(${i})">${projectArt(p,i)}<b>${p.name}</b><small>${p.focus}</small></button>`).join('')+'</div>'
+ container.innerHTML='<h2 class="work-heading">Take a look at my past work.</h2><div class="projects list">'+projects.map((p,i)=>`<button class="project" onclick="openPage(${i})">${projectArt(p,i)}<b>${p.name}</b><small>${p.focus}</small></button>`).join('')+'</div>'
  }else if(name==='About'){
  container.innerHTML=`<div class="about-top"><h2>Aryan Shahane</h2><button class="about-toggle" aria-expanded="false" aria-controls="about-gallery">Beyond the résumé ↗</button></div><div class="about-bio"><p class="copy">I grew up in Cupertino and moved to West Lafayette to study Data Science at Purdue.</p><p class="copy">One summer, I found an investment missing from a report by checking it against the original records. Now I work with scientists at Johnson &amp; Johnson on a similar question. When an AI agent hands you a table, how do you know it got the numbers right?</p><p class="copy">I build tools that let people follow the steps and check for themselves.</p><div class="links"><button onclick="this.closest('dialog').close();openPage('Work')">See my work →</button><button onclick="openPage('Résumé')">Résumé</button>${contact()}</div></div><div class="about-gallery" id="about-gallery" hidden><p class="photo-hint">Click or tap a photo to see the other side.</p><div class="photo-grid">${aboutPhotos.map(photoMarkup).join('')}</div></div>`
  configureAbout(container)
