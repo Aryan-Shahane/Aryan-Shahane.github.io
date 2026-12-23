@@ -85,3 +85,13 @@ h2,.copy{font:normal clamp(25px,2.3vw,34px)/1.1 'Times New Roman',serif;letter-s
 .list .project:last-child{border-bottom:1px solid #bbb}
 .list .researchcollab-art img{max-height:56px}
 @media(max-width:560px){.work-heading{margin-bottom:20px}.list .project{grid-template-columns:92px minmax(0,1fr);min-height:76px}}
+
+/* Project descriptions include separate, source-credited imagery. */
+.project-detail .detail-body{display:grid;grid-template-columns:1.07fr 1fr;gap:24px;align-items:start;margin-bottom:24px}
+.project-detail .copy{font-size:clamp(21px,2vw,27px);line-height:1.2;margin:0}
+.detail-figure{margin:0;min-width:0}.detail-media{position:relative;display:block}.detail-image{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#d6d6d3;border-radius:4px}
+.detail-image.screenshot,.detail-image.proposal,.detail-image.article{aspect-ratio:auto;object-fit:contain;border:1px solid #d6d6d3}
+.detail-body:has(.detail-image.proposal),.detail-body:has(.detail-image.article),.detail-body:not(:has(.detail-figure)){grid-template-columns:1fr;gap:20px}
+.detail-body:has(.detail-image.proposal) .copy,.detail-body:has(.detail-image.article) .copy{font-size:clamp(21px,1.9vw,24px)}
+.detail-figure figcaption{font-size:12px;color:#666;margin-top:8px;line-height:1.35}.detail-figure figcaption a{text-decoration:underline;text-underline-offset:2px}.detail-stack{font-size:14px;color:#555;line-height:1.65}
+@media(max-width:700px){.project-detail .detail-body{grid-template-columns:1fr;gap:18px}.detail-image{aspect-ratio:16/9}.detail-image.screenshot,.detail-image.article,.detail-image.proposal{aspect-ratio:auto}.project-detail .copy{font-size:22px}}

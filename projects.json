@@ -8,7 +8,12 @@
       "MCP",
       "R"
     ],
-    "detail": "Scientists need to check how an agent arrived at a report. Through Purdue’s Data Mine, I build agents that choose R functions to turn datasets into tables and figures. I added human review and tests against mock datasets so we can catch a wrong tool choice before it reaches a scientist."
+    "detail": "Scientists need to check how an agent arrived at a report. Through Purdue’s Data Mine, I build agents that choose R functions to turn datasets into tables and figures. I added human review and tests against mock datasets so we can catch a wrong tool choice before it reaches a scientist.",
+    "image_alt": "Slide 2 from the Data Mine Johnson & Johnson proposal: Automate, Accelerate and Deliver with GenAI.",
+    "image_credit": "Slide 2 · The Data Mine project proposal",
+    "image_source": "https://crp.the-examples-book.com/returning-shaping-high-impact-deliverables-with-genai-at-johnson-johnson-277/",
+    "image_kind": "proposal",
+    "image": "jnj-proposal-slide2.webp"
   },
   {
     "name": "LangLegacy",
@@ -20,7 +25,12 @@
       "FastAPI",
       "IBM Cloudant"
     ],
-    "detail": "Inspired by endangered languages passed down through oral traditions, we built LangLegacy to preserve native speakers’ voices with an AI-powered audio dictionary. Top 5 at the 2026 IBM Z × UNSA Sheridan Hackathon."
+    "detail": "Inspired by endangered languages passed down through oral traditions, we built LangLegacy to preserve native speakers’ voices with an AI-powered audio dictionary. Top 5 at the 2026 IBM Z × UNSA Sheridan Hackathon.",
+    "image_alt": "Actual LangLegacy interface for adding and transcribing a storytelling recording.",
+    "image_credit": "Project screenshot · Devpost",
+    "image_source": "https://devpost.com/software/langlegacy",
+    "image_kind": "screenshot",
+    "image": "langlegacy-interface.webp"
   },
   {
     "name": "Purdue Stack",
@@ -40,7 +50,12 @@
       "Python",
       "SQL",
       "Azure"
-    ]
+    ],
+    "image_alt": "The exterior of Kurz Purdue Technology Center, home to the Office of Investments.",
+    "image_credit": "Office photo · Purdue Research Foundation",
+    "image_source": "https://prf.org/investments/",
+    "image_kind": "photo",
+    "image": "prf-office.webp"
   },
   {
     "name": "ResearchCollab",

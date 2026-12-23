@@ -63,8 +63,9 @@ async function openPage(name){
  panel.innerHTML=`<div class="head"><strong>${label}</strong><button class="close" aria-label="Close">×</button></div><div class="content"></div>`
  const container=panel.querySelector('.content')
  if(detail){
+ panel.classList.add('project-detail')
  const p=projects[name]
- container.innerHTML=`<h2>${p.focus}</h2><p class="copy">${p.detail}</p>${p.stack.join(' &nbsp; / &nbsp; ')}<div class="links">${p.name==='LangLegacy'?'<a href="https://devpost.com/software/langlegacy" target="_blank" rel="noopener noreferrer">Devpost ↗</a>':''}<button onclick="this.closest('dialog').close()">← All work</button><button onclick="this.closest('dialog').close();openPage(${(name+1)%projects.length})">Next project →</button></div>`
+ container.innerHTML=`<h2>${p.focus}</h2><div class="detail-body"><p class="copy">${p.detail}</p>${p.image?`<figure class="detail-figure">${p.image_source?`<a class="detail-media" href="${p.image_source}" target="_blank" rel="noopener noreferrer"><img class="detail-image ${p.image_kind}" src="${p.image}" alt="${p.image_alt}" decoding="async"></a><figcaption><a href="${p.image_source}" target="_blank" rel="noopener noreferrer">${p.image_credit}</a></figcaption>`:`<div class="detail-media"><img class="detail-image ${p.image_kind}" src="${p.image}" alt="${p.image_alt}" decoding="async"></div><figcaption>${p.image_credit}</figcaption>`}</figure>`:''}</div><div class="detail-stack">${p.stack.join(' &nbsp; / &nbsp; ')}</div><div class="links">${p.name==='LangLegacy'?'<a href="https://devpost.com/software/langlegacy" target="_blank" rel="noopener noreferrer">Devpost ↗</a>':''}<button onclick="this.closest('dialog').close()">← All work</button><button onclick="this.closest('dialog').close();openPage(${(name+1)%projects.length})">Next project →</button></div>`
  }else if(name==='Work'){
  container.innerHTML='<h2 class="work-heading">Take a look at my past work.</h2><div class="projects list">'+projects.map((p,i)=>`<button class="project" onclick="openPage(${i})">${projectArt(p,i)}<b>${p.name}</b><small>${p.focus}</small></button>`).join('')+'</div>'
  }else if(name==='About'){
@@ -85,7 +86,7 @@ async function openPage(name){
  else if(name==='Résumé')window.portfolioEvent?.('resume_view')
  else window.portfolioEvent?.('section_view',{section_name:name})
  if(name==='Developer')execute()
- if(detail)panel.style.width='min(650px,84vw)'
+
  panel.querySelector('.close').onclick=()=>panel.close()
  panel.onclose=()=>panel.remove()
  panel.onclick=e=>{if(e.target===panel)panel.close()}
